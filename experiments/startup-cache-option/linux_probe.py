@@ -52,7 +52,11 @@ def invoke(label,mode,archive=cache,training=True,exe=None,expect_cache=None):
             proc=subprocess.Popen([str(executable)],cwd=folder,env=env,stdout=stdout,stderr=stderr,
                                   start_new_session=True)
             if training or mode=='create':
-                proc.wait(timeout=600)
+                while proc.poll() is None:
+                    errors=(folder/'stderr.log').read_text(errors='replace')
+                    assert 'Error was captured in composition' not in errors, label+': composition failed; see stderr'
+                    assert time.monotonic()-started<600, label+': timed out'
+                    time.sleep(.25)
                 assert proc.returncode==0, f'{label}: exited {proc.returncode}'
                 elapsed=time.monotonic()-started
             else:
