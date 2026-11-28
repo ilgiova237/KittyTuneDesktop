@@ -35,9 +35,12 @@ def profile(folder):
                TMPDIR=str(target/'temp'),SKIKO_RENDER_API='SOFTWARE_COMPAT')
     return target,env
 
-def invoke(label,mode,archive=cache,training=True,exe=None,expect_cache=None):
+def invoke(label,mode,archive=cache,training=True,exe=None,expect_cache=None,seed_default=False):
     folder=out/label;folder.mkdir()
     target,env=profile(folder)
+    if seed_default:
+        destination=target/'home/.cache/KittyTune/startup-cache/current.aot'
+        destination.parent.mkdir(parents=True);os.link(cache,destination)
     executable=exe or launcher
     flags=['-XX:AOTMode='+mode,'-Xlog:aot=info','-Dkittytune.startuplog=true',
            '-Duser.home='+str(target/'home'),'-Djava.io.tmpdir='+str(target/'temp'),
@@ -98,6 +101,10 @@ try:
     for i in range(6):
         for mode in (['off','on'] if i%2==0 else ['on','off']):
             invoke(f'pair-{i}-{mode}','on' if mode=='on' else 'auto',archive=cache if mode=='on' else None,training=False,expect_cache=mode=='on')
+    env_launcher=launcher.with_name('KittyTuneEnvProbe');shutil.copy2(launcher,env_launcher)
+    content=cfg.read_text().replace('[JavaOptions]','[JavaOptions]\njava-options=-XX:AOTCache=$HOME/.cache/KittyTune/startup-cache/current.aot')
+    cfg.with_name('KittyTuneEnvProbe.cfg').write_text(content)
+    invoke('native-environment-expansion','on',archive=None,exe=env_launcher,expect_cache=True,seed_default=True)
     relocated=out/'read-only-image'
     shutil.copytree(image,relocated,copy_function=os.link)
     for path in sorted(relocated.rglob('*'),key=lambda p:len(p.parts),reverse=True):

@@ -32,7 +32,7 @@ jobs:
       - name: Install isolated GUI dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y xvfb dbus-x11 x11-utils libgl1 libopengl0 libgtk-3-0 libasound2t64 libpulse0 libxtst6 libxi6 libxrender1 libxrandr2 libxcursor1 libxinerama1
+          sudo apt-get install -y xvfb dbus-x11 x11-utils libgl1 libegl1 libopengl0 libgtk-3-0 libasound2t64 libpulse0 libxtst6 libxi6 libxrender1 libxrandr2 libxcursor1 libxinerama1
       - name: Download official release
         env:
           GH_TOKEN: ${{ github.token }}
