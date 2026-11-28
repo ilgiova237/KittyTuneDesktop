@@ -108,7 +108,9 @@ try:
     invoke('missing-cache','auto',archive=out/'missing.aot',expect_cache=False)
     corrupt=out/'corrupt.aot';corrupt.write_bytes(b'not an archive\n')
     invoke('corrupt-cache','auto',archive=corrupt,expect_cache=False)
-    main=next(p for p in cfg.parent.glob('KittyTune*.jar') if p.name.startswith('KittyTuneLinux'))
+    mains=list(cfg.parent.glob('KittyTune*.jar'))
+    assert len(mains)==1, 'Expected one packaged main JAR: '+str(mains)
+    main=mains[0]
     old=main.stat().st_mtime;os.utime(main,(old+60,old+60))
     invoke('stale-jar','auto',expect_cache=False)
     pairs=[r for r in results if r['label'].startswith('pair-')]
