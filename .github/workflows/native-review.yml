@@ -22,7 +22,7 @@ jobs:
       - name: Compile application and native DSP
         shell: pwsh
         run: |
-          ./gradlew.bat writeNativeClasspath -PdesktopOnly=true -x compileNativeWidevine -x compileCdmNativeHost --max-workers=2 --no-daemon '-Dorg.gradle.jvmargs=-Xmx4g' -Pkotlin.compiler.execution.strategy=in-process --console=plain
+          ./gradlew.bat writeNativeClasspath -PdesktopOnly=true -x compileNativeWidevine -x compileCdmNativeHost --max-workers=2 --no-daemon '-Dorg.gradle.jvmargs=-Xmx4g' '-Pkotlin.compiler.execution.strategy=in-process' --console=plain
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Generate metadata and matching JVM baseline
         run: python native/experiments/prepare_windows.py
@@ -49,5 +49,6 @@ jobs:
             build/native-review/native-build.log
             build/native-review/native.args
             build/native-review/provenance.json
+
 
 
