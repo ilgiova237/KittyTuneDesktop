@@ -1,6 +1,8 @@
 name: Native image review experiment
 on:
   workflow_dispatch:
+  push:
+    branches: [experiment/native-image-review]
 permissions:
   contents: read
 jobs:
@@ -47,4 +49,5 @@ jobs:
             build/native-review/native-build.log
             build/native-review/native.args
             build/native-review/provenance.json
+
 
