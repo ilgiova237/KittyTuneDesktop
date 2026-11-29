@@ -6,7 +6,11 @@ if '--isolate' in sys.argv:
     text = p.read_text(encoding='utf-8')
     old = 'if (trainStartupCache) {\n                            println'
     assert text.count(old) == 1
-    p.write_text(text.replace(old, 'if (trainStartupCache && System.getProperty("kittytune.benchmark") != "true") {\n                            println'), encoding='utf-8')
+    text=text.replace(old, 'if (trainStartupCache && System.getProperty("kittytune.benchmark") != "true") {\n                            println')
+    marker='com.alananasss.kittytune.core.NativeRuntime.configure()'
+    extra='\n    if (java.lang.Boolean.getBoolean("kittytune.dumpBenchmarkThreads")) {\n        Thread({\n            Thread.sleep(35_000L)\n            Thread.getAllStackTraces().forEach { (thread, stack) ->\n                System.err.println("BENCH_THREAD " + thread.name + " " + thread.state)\n                stack.forEach { System.err.println("  " + it) }\n            }\n        }, "benchmark-thread-dump").apply { isDaemon = true; start() }\n    }\n'
+    assert text.count(marker)==1
+    p.write_text(text.replace(marker, marker+extra),encoding='utf-8')
     sys.exit(0)
 work = repo / 'build/native-review'
 out = work / 'out'
@@ -53,7 +57,7 @@ for relative in ('lib/fontconfig.bfc', 'lib/fontconfig.properties.src', 'lib/psf
         shutil.copy2(src, dst)
 args = (repo / 'native/args/native.args.template').read_text().replace('@CLASSPATH@', ';'.join(p.as_posix() for p in native_cp))
 args = args.replace('-J-Xmx14g', '-J-Xmx10g\n--parallelism=3\n-march=compatibility')
-args = args.replace('com.alananasss.kittytune.MainKt', '-H:ThrowMissingRegistrationErrors=\n-R:MissingRegistrationReportingMode=Warn\ncom.alananasss.kittytune.MainKt')
+
 (work / 'native.args').write_text(args)
 jvm = work / 'jvm'
 jvm.mkdir(exist_ok=True)

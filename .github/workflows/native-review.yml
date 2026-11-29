@@ -32,9 +32,12 @@ jobs:
         run: |
           & "$env:JAVA_HOME/bin/native-image.cmd" '@native.args' 2>&1 | Tee-Object native-build.log
           exit $LASTEXITCODE
+      - name: Embed Windows DPI manifest
+        shell: pwsh
+        run: ./native/tools/windows/embed-manifest.ps1 -Executable build/native-review/out/KittyTune.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: native-review-windows
+          name: native-review-release
           path: |
             build/native-review/out
             build/native-review/jvm
