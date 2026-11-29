@@ -1,0 +1,50 @@
+name: Native image review experiment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm-community
+          java-version: '25'
+          version: '25.5.5.0.3'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Isolate experimental launches
+        run: python native/experiments/prepare_windows.py --isolate
+      - name: Compile application and native DSP
+        shell: pwsh
+        run: |
+          ./gradlew.bat writeNativeClasspath -PdesktopOnly=true -x compileNativeWidevine -x compileCdmNativeHost --max-workers=2 --no-daemon '-Dorg.gradle.jvmargs=-Xmx4g' -Pkotlin.compiler.execution.strategy=in-process --console=plain
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Generate metadata and matching JVM baseline
+        run: python native/experiments/prepare_windows.py
+      - name: Build native executable
+        shell: pwsh
+        working-directory: build/native-review
+        run: |
+          & "$env:JAVA_HOME/bin/native-image.cmd" '@native.args' 2>&1 | Tee-Object native-build.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-review-windows
+          path: |
+            build/native-review/out
+            build/native-review/jvm
+            build/native-review/provenance.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-review-diagnostics
+          path: |
+            build/native-review/native-build.log
+            build/native-review/native.args
+            build/native-review/provenance.json
+
