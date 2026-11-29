@@ -51,7 +51,7 @@ for relative in ('lib/fontconfig.bfc', 'lib/fontconfig.properties.src', 'lib/psf
         dst = out / relative
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
-args = (repo / 'native/args/native.args.template').read_text().replace('@CLASSPATH@', ';'.join(map(str, native_cp)))
+args = (repo / 'native/args/native.args.template').read_text().replace('@CLASSPATH@', ';'.join(p.as_posix() for p in native_cp))
 args = args.replace('-J-Xmx14g', '-J-Xmx10g\n--parallelism=3\n-march=compatibility')
 args = args.replace('com.alananasss.kittytune.MainKt', '-H:ThrowMissingRegistrationErrors=\n-R:MissingRegistrationReportingMode=Warn\ncom.alananasss.kittytune.MainKt')
 (work / 'native.args').write_text(args)
@@ -71,4 +71,5 @@ for i, jar in enumerate(cp):
     'args': args,
     'isolation': 'identical trainStartupCache guards; benchmark property prevents automatic exit in both builds'
 }, indent=2))
+
 
