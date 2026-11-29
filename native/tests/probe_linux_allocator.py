@@ -15,8 +15,10 @@ for name,text in (('before',old),('after',source.read_text())):
 #include <string.h>
 static void *slots[64];
 static volatile unsigned checksum;
+static void *volatile warmup;
 int main(void) {
 SETTINGS
+warmup=malloc(32); free(warmup);
 malloc_trim(0);
 struct mallinfo2 start = mallinfo2();
 for (int i=0;i<64;i++) {
@@ -38,6 +40,7 @@ return 0;
         subprocess.run(['cc','-O2',str(root/'probe.c'),'-o',str(root/'probe')],check=True)
         values=[json.loads(subprocess.check_output([str(root/'probe')],text=True)) for _ in range(5)]
     rows.append({'mode':name,'mallopt_calls':calls,'samples':values})
+print(json.dumps(rows,indent=2),flush=True)
 assert all(x['new_mapped_regions']==0 for x in rows[0]['samples'])
 assert all(x['new_mapped_regions']==64 for x in rows[1]['samples'])
 assert rows[1]['mallopt_calls']==[[-8,2],[-3,65536],[-1,131072]] or rows[1]['mallopt_calls']==[(-8,2),(-3,65536),(-1,131072)]
