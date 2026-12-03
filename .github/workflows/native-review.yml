@@ -1,0 +1,116 @@
+name: Native memory before-after builds
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-memory-build:
+    if: github.repository == 'ilgiova237/KittyTuneDesktop'
+    runs-on: windows-2022
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: before
+            revision: b33120ac78c2edd5ba02e781a7df7ed4ed9b8a23
+          - variant: after
+            revision: c3d16f2d0d642ac7af0a1641ad03281eb489ad5f
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: alan7383/KittyTuneDesktop
+          ref: ${{ matrix.revision }}
+      - name: Isolate benchmark instances from installed integrations
+        shell: python
+        run: |
+          from pathlib import Path
+          root = Path('src/main/kotlin/com/alananasss/kittytune')
+          targets = {
+              'core/ProtocolHandlerInstaller.kt': ['    fun registerAsync() {'],
+              'core/AppIconInstaller.kt': ['    fun apply(variantKey: String) {'],
+              'core/WindowsAppIdHelper.kt': ['    fun patchShortcuts(links: List<File>, appId: String = APP_ID, icoPath: String? = null) {'],
+              'ui/player/PlayerViewModel.kt': [
+                  '    private fun initWindowsSmtcService() {',
+                  '    private fun startDiscordPresence() {',
+              ],
+          }
+          guard = '\n        if (System.getenv("KITTYTUNE_MEMORY_BENCHMARK") == "1") return'
+          for relative, signatures in targets.items():
+              path = root / relative
+              source = path.read_text(encoding='utf-8')
+              for signature in signatures:
+                  if source.count(signature) != 1:
+                      raise RuntimeError(f'Unexpected benchmark hook: {relative}: {signature}')
+                  source = source.replace(signature, signature + guard)
+              path.write_text(source, encoding='utf-8', newline='\n')
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm-community
+          java-version: '25'
+          version: '25.5.5.0.3'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compile application and native libraries
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          & .\gradlew.bat :classes -PdesktopOnly=true "-PgraalvmHome=$env:JAVA_HOME" -Pkotlin.compiler.execution.strategy=in-process --no-daemon --no-configuration-cache --max-workers=2 --console=plain *> compile.log
+          $code = $LASTEXITCODE
+          Get-Content compile.log -Tail 30
+          if ($code -ne 0) { exit $code }
+      - name: Build native portable image with matching settings
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          & .\gradlew.bat zipWindowsPortable -PdesktopOnly=true "-PgraalvmHome=$env:JAVA_HOME" -PgraalBuildHeap=10g -PgraalBuildThreads=4 '-Dorg.gradle.jvmargs=-Xmx512m -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --no-daemon --no-configuration-cache --max-workers=2 --console=plain *> native-build.log
+          $code = $LASTEXITCODE
+          Get-Content native-build.log -Tail 45
+          if ($code -ne 0) { exit $code }
+          if (-not (Select-String -Path native-build.log -SimpleMatch 'Garbage collector: Serial GC')) { throw 'Expected the Serial collector for the memory-trim comparison' }
+      - name: Record source, toolchain and archive identity
+        shell: pwsh
+        env:
+          EXPECTED_REVISION: ${{ matrix.revision }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:EXPECTED_REVISION) { throw 'Unexpected source revision' }
+          $archive = Get-ChildItem release/*-Windows-Portable-x64.zip
+          if (@($archive).Count -ne 1) { throw 'Expected one native archive' }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead($archive.FullName)
+          try {
+            $names = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+            if ('KittyTune/KittyTune.exe' -notin $names) { throw 'Native executable missing from archive' }
+            if ($names | Where-Object { $_ -match '(?i)\.jar$|^KittyTune/runtime/' }) { throw 'Unexpected JVM payload in native archive' }
+          } finally { $zip.Dispose() }
+          git diff --binary | Set-Content -Encoding utf8 benchmark-isolation.patch
+          $manifest = [ordered]@{
+            variant = $env:VARIANT
+            revision = $actual
+            java = ((& java --version 2>&1) -join "`n")
+            graalvmHome = $env:JAVA_HOME
+            optimization = 'project default LEVEL_2'
+            builderHeap = '10g'
+            builderThreads = 4
+            gradlePackagingHeap = '512m'
+            archive = $archive.Name
+            sha256 = (Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            isolationPatchSha256 = (Get-FileHash benchmark-isolation.patch -Algorithm SHA256).Hash.ToLowerInvariant()
+            benchmarkEnvironment = 'KITTYTUNE_MEMORY_BENCHMARK=1; shell registration, shortcut changes, SMTC and Discord disabled in both builds'
+            fixtureSha256 = (Get-FileHash src/main/resources/raw/rain.mp3 -Algorithm SHA256).Hash.ToLowerInvariant()
+          }
+          $manifest | ConvertTo-Json | Set-Content -Encoding utf8 manifest.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: native-memory-${{ matrix.variant }}
+          path: |
+            release/*-Windows-Portable-x64.zip
+            manifest.json
+            benchmark-isolation.patch
+            compile.log
+            native-build.log
+          if-no-files-found: error
