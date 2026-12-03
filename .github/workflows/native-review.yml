@@ -55,7 +55,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          & .\gradlew.bat :classes -PdesktopOnly=true "-PgraalvmHome=$env:JAVA_HOME" -Pkotlin.compiler.execution.strategy=in-process --no-daemon --no-configuration-cache --max-workers=2 --console=plain *> compile.log
+          & .\gradlew.bat :classes -PdesktopOnly=true "-PgraalvmHome=$env:JAVA_HOME" '-Pkotlin.compiler.execution.strategy=in-process' --no-daemon --no-configuration-cache --max-workers=2 --console=plain *> compile.log
           $code = $LASTEXITCODE
           Get-Content compile.log -Tail 30
           if ($code -ne 0) { exit $code }
@@ -64,7 +64,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          & .\gradlew.bat zipWindowsPortable -PdesktopOnly=true "-PgraalvmHome=$env:JAVA_HOME" -PgraalBuildHeap=10g -PgraalBuildThreads=4 '-Dorg.gradle.jvmargs=-Xmx512m -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --no-daemon --no-configuration-cache --max-workers=2 --console=plain *> native-build.log
+          & .\gradlew.bat zipWindowsPortable -PdesktopOnly=true "-PgraalvmHome=$env:JAVA_HOME" -PgraalBuildHeap=10g -PgraalBuildThreads=4 '-Dorg.gradle.jvmargs=-Xmx512m -Dfile.encoding=UTF-8' '-Pkotlin.compiler.execution.strategy=in-process' --no-daemon --no-configuration-cache --max-workers=2 --console=plain *> native-build.log
           $code = $LASTEXITCODE
           Get-Content native-build.log -Tail 45
           if ($code -ne 0) { exit $code }
