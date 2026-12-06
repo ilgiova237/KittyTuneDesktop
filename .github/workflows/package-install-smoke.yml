@@ -1,0 +1,53 @@
+name: Package install, upgrade and removal smoke
+on:
+  workflow_dispatch:
+    inputs:
+      from_tag:
+        description: Previous stable tag
+        required: true
+        default: v1.9.0
+        type: string
+      to_tag:
+        description: Target stable tag
+        required: true
+        default: v2.0.0
+        type: string
+permissions:
+  contents: read
+env:
+  RUNNER_KIND: ${{ runner.environment }}
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            kind: msi
+          - os: ubuntu-24.04
+            kind: deb
+          - os: macos-latest
+            kind: dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Linux GUI test tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth dbus-x11
+      - name: Install, upgrade, launch and remove
+        env:
+          FROM_TAG: ${{ inputs.from_tag }}
+          TO_TAG: ${{ inputs.to_tag }}
+          PACKAGE_KIND: ${{ matrix.kind }}
+        shell: bash
+        run: python packaging/install-checks/smoke.py --kind "$PACKAGE_KIND" --from-tag "$FROM_TAG" --to-tag "$TO_TAG"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: package-smoke-${{ matrix.kind }}
+          path: ${{ runner.temp }}/kittytune-install-smoke/*.log
+          if-no-files-found: ignore
