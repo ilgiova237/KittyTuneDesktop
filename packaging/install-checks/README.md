@@ -34,3 +34,9 @@ metadata/layouts. It did not execute the hosted installation matrix. The workflo
 has not been dispatched here; its logs and final status are still pending.
 After merging, run it manually with the intended pair of tags and review each
 platform's logs before publishing package-manager updates.
+
+The first hosted Linux attempt stopped while configuring the 1.9 package because
+the minimal runner lacked a writable desktop-menu directory. The Linux setup
+now installs desktop-file-utils and gnome-menus, providing the desktop-menu
+scaffolding expected by the real installer scripts. No installer hook is skipped
+or forced to succeed. The upgrade/package-name checks still run unchanged.
