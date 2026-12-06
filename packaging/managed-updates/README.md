@@ -30,3 +30,12 @@ Local verification: all seven policy tests passed against the actual policy
 source with Kotlin 2.2.20/JUnit 4 on Java 21. The full Gradle build did not start
 because its wrapper distribution could not be fetched in this environment.
 This isolated run does not compile UpdateManager or the Compose UI.
+
+The `Managed updater compile and policy tests` workflow runs on clean Windows,
+Ubuntu and macOS runners after changes to the dedicated source branch, or by
+manual dispatch. ManagedInstallationTest is explicitly included in the project's
+headless test allowlist. This compiles the application's Kotlin/Java sources
+and runs the policy tests; native C++ recompilation is excluded because these
+regressions do not load those libraries. It is not a native-image package build,
+GUI test or audio test. Inspect the hosted result before declaring compilation
+successful; a queued workflow is not evidence that these checks have passed.
