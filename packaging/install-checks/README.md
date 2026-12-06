@@ -40,3 +40,9 @@ the minimal runner lacked a writable desktop-menu directory. The Linux setup
 now installs desktop-file-utils and gnome-menus, providing the desktop-menu
 scaffolding expected by the real installer scripts. No installer hook is skipped
 or forced to succeed. The upgrade/package-name checks still run unchanged.
+
+A later Linux attempt was stopped before installation by GitHub's anonymous API
+rate limit. Metadata requests now use the runner's read-only GITHUB_TOKEN, which
+is never attached to release-asset downloads or their redirects. Windows MSI
+operations are bounded to three minutes, with one-minute cleanup limits, to
+produce useful failure logs instead of consuming the whole job timeout.

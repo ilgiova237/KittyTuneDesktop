@@ -21,7 +21,12 @@ def run(args,**kwargs):
 
 def download(tag,kind,root):
     if not re.fullmatch(r'v\d+\.\d+\.\d+',tag):raise ValueError('Invalid stable release tag')
-    with urllib.request.urlopen(f'https://api.github.com/repos/alan7383/KittyTuneDesktop/releases/tags/{tag}',timeout=60) as response:r=json.load(response)
+    headers={'Accept':'application/vnd.github+json','User-Agent':'KittyTune-install-smoke'}
+    token=os.environ.get('GITHUB_TOKEN')
+    if token:headers['Authorization']='Bearer '+token
+    # Authenticate metadata only; never send the token to release-download redirects.
+    request=urllib.request.Request(f'https://api.github.com/repos/alan7383/KittyTuneDesktop/releases/tags/{tag}',headers=headers)
+    with urllib.request.urlopen(request,timeout=60) as response:r=json.load(response)
     if r.get('draft') or r.get('prerelease'):raise ValueError('A stable release is required')
     version=tag[1:]
     names={'msi':f'KittyTune-{version}-x64.msi','deb':f'kitty-tune_{version}_amd64.deb','dmg':f'KittyTune-{version}-arm64.dmg'}
@@ -77,7 +82,8 @@ $properties|ConvertTo-Json -Compress
     finally:path.unlink(missing_ok=True)
 
 def msi(args,log):
-    result=subprocess.run(['msiexec.exe',*map(str,args),'/qn','/norestart','/L*v',str(log)])
+    print('Running Windows Installer; log:',log.name,flush=True)
+    result=subprocess.run(['msiexec.exe',*map(str,args),'/qn','/norestart','/L*v',str(log)],timeout=180)
     if result.returncode not in (0,1641,3010):raise RuntimeError(f'MSI failed ({result.returncode}); see {log}')
 
 def smoke(kind,old,new,root):
@@ -101,8 +107,11 @@ def smoke(kind,old,new,root):
         finally:
             for index,code in enumerate(reversed(codes)):
                 # 1605/1614 are normal for a product removed by a major upgrade.
-                result=subprocess.run(['msiexec.exe','/x',code,'/qn','/norestart','/L*v',str(root/f'cleanup-{index}.log')])
-                if result.returncode not in (0,1605,1614,1641,3010):print('Cleanup MSI exit:',result.returncode)
+                try:
+                    result=subprocess.run(['msiexec.exe','/x',code,'/qn','/norestart','/L*v',str(root/f'cleanup-{index}.log')],timeout=60)
+                    if result.returncode not in (0,1605,1614,1641,3010):print('Cleanup MSI exit:',result.returncode)
+                except subprocess.TimeoutExpired:
+                    print('MSI cleanup timed out; discard this disposable runner',flush=True)
     elif kind=='deb':
         installed=[]
         try:
