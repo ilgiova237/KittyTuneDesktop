@@ -75,7 +75,27 @@ object UpdateManager {
         return inNixStore || hasNixOs
     }
 
+    internal fun packageManager(): ManagedInstallation? {
+        val executable = com.alananasss.kittytune.core.AppLocation.executable
+        val marker = executable?.parentFile?.let { directory ->
+            // A small packaging-owned marker, never application preferences or an executable command.
+            runCatching { File(directory, "kittytune-package-manager").takeIf { it.isFile && it.length() <= 64 }?.readText() }.getOrNull()
+        }
+        return managedInstallation(System.getenv(), executable?.path, System.getProperty("os.name", ""), marker)
+    }
+
+    private fun deferManagedUpdate(): Boolean {
+        val manager = packageManager() ?: return false
+        _status.value = UpdateStatus.IDLE
+        _isDialogVisible.value = false
+        com.alananasss.kittytune.core.Toaster.show(
+            "${manager.displayName}: ${manager.updateHint}"
+        )
+        return true
+    }
+
     fun testLocalInstall(installerFile: File? = null) {
+        if (deferManagedUpdate()) return
         val downloadsDir = File(System.getProperty("user.home"), "Downloads")
         val updateDir = File(System.getProperty("java.io.tmpdir"), "KittyTuneUpdates")
         val isWin = System.getProperty("os.name", "").lowercase().contains("win")
@@ -150,6 +170,7 @@ object UpdateManager {
     }
 
     fun killInstancesAndContinue() {
+        if (deferManagedUpdate()) return
         downloadedInstallerFile?.let { file ->
             _status.value = UpdateStatus.INSTALLING
             installScope.launch {
@@ -160,6 +181,7 @@ object UpdateManager {
     }
 
     fun retryInstall() {
+        if (deferManagedUpdate()) return
         val file = authFailedFile ?: downloadedInstallerFile ?: return
         authFailedFile = null
         _status.value = UpdateStatus.WAITING_FOR_AUTH
@@ -213,6 +235,9 @@ object UpdateManager {
                         com.alananasss.kittytune.core.str("update_aur_managed", aurPackage)
                     )
                 }
+            } else if (isNewerVersion(currentVersion, remoteVersion) && packageManager() != null) {
+                _status.value = UpdateStatus.IDLE
+                if (isManual) deferManagedUpdate()
             } else if (isNewerVersion(currentVersion, remoteVersion)) {
                 _status.value = UpdateStatus.AVAILABLE
                 _isDialogVisible.value = true
@@ -275,6 +300,7 @@ object UpdateManager {
     }
 
     suspend fun downloadUpdate() {
+        if (deferManagedUpdate()) return
         if (isRunningOnNix()) {
             val url = releaseInfo?.releaseUrl ?: "https://github.com/alan7383/KittyTuneDesktop/releases"
             com.alananasss.kittytune.core.openUrl(url)
@@ -423,6 +449,7 @@ object UpdateManager {
     }
 
     private fun performBackgroundInstall(file: File) {
+        if (deferManagedUpdate()) return
         try {
             if (getOtherKittyTuneProcesses().isNotEmpty()) {
                 _status.value = UpdateStatus.MULTIPLE_INSTANCES
@@ -673,6 +700,7 @@ object UpdateManager {
 
     /** Restart the application after in-app installation. */
     fun restartApp() {
+        if (downloadedInstallerFile != null && deferManagedUpdate()) return
         var launched = false
         try {
             val osName = System.getProperty("os.name", "").lowercase()
