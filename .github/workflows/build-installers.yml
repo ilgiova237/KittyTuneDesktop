@@ -264,6 +264,7 @@ jobs:
           sed -i 's/^[[:space:]]*//' arch_build/pkg/usr/share/applications/kittytune.desktop
 
           cp src/main/resources/icons/kittytune_linux.png arch_build/pkg/usr/share/icons/hicolor/256x256/apps/kittytune.png
+          bash packaging/appstream/install.sh arch_build/pkg
 
           cat << PKGEOF > arch_build/pkg/.PKGINFO
           pkgname = kitty-tune

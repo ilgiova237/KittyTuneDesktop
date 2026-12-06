@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.alan7383.KittyTuneDesktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>KittyTune</name>
+  <summary>Play music with SoundCloud synchronization and live lyrics</summary>
+  <developer id="io.github.alan7383">
+    <name>KittyTune contributors</name>
+  </developer>
+  <description>
+    <p>KittyTune is a desktop music player with SoundCloud account synchronization,
+    local audio playback, playlists and synchronized lyrics.</p>
+    <p>Listen to your collection and adjust playback with an equalizer and audio
+    effects. Desktop media controls let you control music while using other apps.</p>
+    <p>Streaming features require an internet connection. Some services require
+    an account. KittyTune is an independent project.</p>
+  </description>
+  <launchable type="desktop-id">kittytune.desktop</launchable>
+  <url type="homepage">https://github.com/alan7383/KittyTuneDesktop</url>
+  <url type="bugtracker">https://github.com/alan7383/KittyTuneDesktop/issues</url>
+  <url type="vcs-browser">https://github.com/alan7383/KittyTuneDesktop</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Browse your music collection</caption>
+      <image>https://raw.githubusercontent.com/alan7383/KittyTuneDesktop/v2.0.0/images/homescreen.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>View artwork and playback controls</caption>
+      <image>https://raw.githubusercontent.com/alan7383/KittyTuneDesktop/v2.0.0/images/fullscreen_player.png</image>
+    </screenshot>
+  </screenshots>
+  <categories><category>AudioVideo</category><category>Audio</category><category>Music</category><category>Player</category></categories>
+  <provides><binary>kitty-tune</binary></provides>
+  <releases>
+    <release version="2.0.0" date="2026-12-05">
+      <url type="details">https://github.com/alan7383/KittyTuneDesktop/releases/tag/v2.0.0</url>
+    </release>
+  </releases>
+</component>
