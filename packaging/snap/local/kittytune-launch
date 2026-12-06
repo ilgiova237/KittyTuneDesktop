@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+: "${SNAP:?Snap runtime is required}"
+export KITTYTUNE_PACKAGE_MANAGER=snap
+exec "$SNAP/opt/KittyTune/KittyTune" "$@"

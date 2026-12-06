@@ -1,0 +1,72 @@
+name: kittytune
+base: core24
+version: '2.0.0'
+summary: Music player with SoundCloud synchronization and live lyrics
+description: |
+  KittyTune is a desktop music player with SoundCloud synchronization,
+  local audio playback, playlists, synchronized lyrics and audio effects.
+  Streaming requires an internet connection and some services need an account.
+  This is experimental Snap packaging awaiting target-host integration tests.
+grade: devel
+confinement: strict
+license: GPL-3.0-only
+website: https://github.com/alan7383/KittyTuneDesktop
+source-code: https://github.com/alan7383/KittyTuneDesktop
+issues: https://github.com/alan7383/KittyTuneDesktop/issues
+platforms:
+  amd64:
+    build-on: [amd64]
+    build-for: [amd64]
+  arm64:
+    build-on: [arm64]
+    build-for: [arm64]
+apps:
+  kittytune:
+    command: bin/kittytune-launch
+    extensions: [gnome]
+    desktop: usr/share/applications/KittyTune.desktop
+    environment:
+      KITTYTUNE_PACKAGE_MANAGER: snap
+    plugs:
+      - audio-playback
+      - audio-record
+      - network
+      - network-bind
+      - home
+      - removable-media
+    slots: [mpris]
+slots:
+  mpris:
+    interface: mpris
+    name: kittytune
+parts:
+  kittytune:
+    plugin: nil
+    build-packages: [curl, dpkg]
+    stage-packages:
+      - libasound2t64
+      - libsecret-1-0
+      - libnss3
+      - libxss1
+      - libxtst6
+      - libatspi2.0-0
+      - libuuid1
+      - libnotify4
+    override-build: |
+      case "$CRAFT_ARCH_BUILD_FOR" in
+        amd64) checksum=48fbad8c916112e2f9cd4f1065d6db28e5cad2582a077646ded3ff77b02ed38b ;;
+        arm64) checksum=a9a815388f188be52935ee6f1ed2b2c4e80ef9d0790274a6da44b131de6390b5 ;;
+        *) echo "Unsupported architecture: $CRAFT_ARCH_BUILD_FOR" >&2; exit 1 ;;
+      esac
+      curl --fail --location --retry 3 --output payload.deb "https://github.com/alan7383/KittyTuneDesktop/releases/download/v2.0.0/kitty-tune_2.0.0_${CRAFT_ARCH_BUILD_FOR}.deb"
+      printf '%s  payload.deb\n' "$checksum" | sha256sum --check --strict -
+      dpkg-deb --extract payload.deb "$CRAFT_PART_INSTALL"
+      # The release's deb uses /opt/KittyTune; its desktop entry must launch the snap wrapper.
+      sed -i 's|^Exec=.*|Exec=kittytune %U|; s|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/256x256/apps/KittyTune.png|' "$CRAFT_PART_INSTALL/usr/share/applications/KittyTune.desktop"
+    prime:
+      - -usr/share/doc
+  launcher:
+    plugin: dump
+    source: packaging/snap/local
+    organize:
+      kittytune-launch: bin/kittytune-launch
