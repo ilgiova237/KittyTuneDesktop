@@ -1,12 +1,14 @@
 # Installation lifecycle smoke checks
 
-The manual `Package install, upgrade and removal smoke` workflow runs on clean
+The `Package install, upgrade and removal smoke` workflow runs on clean
 GitHub-hosted Windows, Ubuntu and macOS runners. It downloads two explicitly
 selected stable releases, verifies the exact asset URLs, upload state, size and
 SHA-256, installs/upgrades them, opens the GUI for ten seconds, removes the app,
 and checks that settings/cache/download sentinels remain untouched.
 
-This is opt-in because it runs real installers. The script refuses ordinary
+It can be started manually, and changes to this dedicated `packaging/install-checks`
+branch also run the matrix for the 1.9→2.0 transition. Pushes to other branches do
+not trigger it. This is intentionally restricted because it runs real installers. The script refuses ordinary
 machines and runners with pre-existing KittyTune user data. It does not sign in
 to accounts, play protected content or modify a user's actual collection. Child
 processes started by the launch probe are terminated, and installer logs are
