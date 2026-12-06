@@ -39,3 +39,9 @@ and runs the policy tests; native C++ recompilation is excluded because these
 regressions do not load those libraries. It is not a native-image package build,
 GUI test or audio test. Inspect the hosted result before declaring compilation
 successful; a queued workflow is not evidence that these checks have passed.
+
+Hosted verification completed successfully on Windows, Ubuntu and macOS:
+https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47694614798
+All three jobs compiled the application/test sources and ran the managed-owner
+policy tests. Native C++ recompilation, native-image packaging, GUI behavior
+and audio were outside this focused check.
