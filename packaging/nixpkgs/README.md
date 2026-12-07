@@ -47,3 +47,9 @@ nixos-unstable checkout, fetched and extracted the real 2.0.0 x86_64 AppImage,
 and completed the full package/FHS-wrapper build. The generated launcher and
 desktop/icon installation passed the derivation. Aarch64 build and actual
 GUI/audio/desktop-integration tests remain pending.
+
+The `Nixpkgs candidate native architecture builds` workflow now builds on both
+native x86_64 and ARM64 Ubuntu runners, using the Nixpkgs revision in the project
+lock file. It checks the resulting executable wrapper, desktop file and icon.
+These are full derivation builds, not emulated ARM syntax checks. Read the actual
+run results before marking ARM support verified; GUI/audio checks remain separate.

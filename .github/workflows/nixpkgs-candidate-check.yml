@@ -1,0 +1,41 @@
+name: Nixpkgs candidate native architecture builds
+on:
+  push:
+    branches: [packaging/nixpkgs]
+    paths:
+      - 'packaging/nixpkgs/**'
+      - '.github/workflows/nixpkgs-candidate-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Build candidate against the repository's pinned Nixpkgs
+        shell: bash
+        run: |
+          revision=$(python3 -c 'import json; print(json.load(open("flake.lock"))["nodes"]["nixpkgs"]["locked"]["rev"])')
+          nix-build -I "nixpkgs=https://github.com/NixOS/nixpkgs/archive/$revision.tar.gz" \
+            -E 'with import <nixpkgs> {}; callPackage ./packaging/nixpkgs/pkgs/by-name/ki/kittytune-bin/package.nix {}' \
+            -o result --show-trace 2>&1 | tee nixpkgs-candidate-build.log
+          test -x result/bin/kittytune
+          test -f result/share/applications/kittytune.desktop
+          test -f result/share/icons/hicolor/512x512/apps/kittytune.png
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nixpkgs-candidate-${{ matrix.os }}
+          path: nixpkgs-candidate-build.log
+          if-no-files-found: ignore
