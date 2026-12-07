@@ -22,6 +22,18 @@ jobs:
         run: |
           mkdir -p snap
           cp packaging/snap/snapcraft.yaml snap/snapcraft.yaml
+      - name: Prepare and diagnose required desktop build snaps
+        run: |
+          if ! command -v snap >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y snapd
+          fi
+          sudo systemctl start snapd.socket
+          timeout 90s sudo snap wait system seed.loaded
+          for dependency in gnome-46-2404-sdk mesa-2404; do
+            if ! snap list "$dependency" >/dev/null 2>&1; then
+              sudo snap install "$dependency" --channel latest/stable
+            fi
+          done
       - uses: snapcore/action-build@v1
         id: build
         with:
@@ -45,4 +57,5 @@ jobs:
           path: |
             *.snap
             snap-metadata.yaml
+            /home/runner/.local/state/snapcraft/log/*.log
           if-no-files-found: ignore

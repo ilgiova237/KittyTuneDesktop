@@ -55,3 +55,9 @@ The launcher explicitly routes AppDirs' APPDATA/LOCALAPPDATA contract into
 SNAP_USER_COMMON, so settings and cache remain writable and survive refreshes
 without depending on how the native runtime derives user.home. User music is
 not relocated or deleted by the wrapper.
+
+The first hosted build attempts stopped while installing the GNOME SDK/Mesa
+build snaps, before the application recipe was built. CI now prepares those
+required dependencies explicitly and retains Snapcraft logs, so a Store or
+snapd infrastructure failure remains visible rather than being reported as
+a successful package build.
