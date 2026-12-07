@@ -42,3 +42,16 @@ It does not establish a successful Snapcraft build or strict-sandbox runtime.
 The publisher must reserve/check `kittytune`, build and review these tests, and
 promote a release only after successful store review. No publisher credentials,
 name registration or store upload are included in this branch.
+
+The `Snap candidate native architecture builds` workflow now packs the recipe
+on native amd64 and ARM64 Ubuntu 24.04 runners with the official Snapcraft build
+action. It inspects strict confinement, installs the unsigned candidate locally,
+records its interfaces and removes it. No Snap Store credentials or publication
+are involved, and optional recording/removable-media access is not connected.
+This does not replace GUI, audio or OAuth tests on an actual desktop. Hosted
+snapd/AppArmor support must be assessed from the run, not assumed from the YAML.
+
+The launcher explicitly routes AppDirs' APPDATA/LOCALAPPDATA contract into
+SNAP_USER_COMMON, so settings and cache remain writable and survive refreshes
+without depending on how the native runtime derives user.home. User music is
+not relocated or deleted by the wrapper.

@@ -1,5 +1,10 @@
 #!/bin/sh
 set -eu
 : "${SNAP:?Snap runtime is required}"
+: "${SNAP_USER_COMMON:?Snap persistent user directory is required}"
 export KITTYTUNE_PACKAGE_MANAGER=snap
+# AppDirs already supports these variables on every OS. Keep state across revisions.
+export APPDATA="$SNAP_USER_COMMON/.config"
+export LOCALAPPDATA="$SNAP_USER_COMMON/.cache"
+mkdir -p "$APPDATA" "$LOCALAPPDATA"
 exec "$SNAP/opt/KittyTune/KittyTune" "$@"

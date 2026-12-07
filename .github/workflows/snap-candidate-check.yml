@@ -1,0 +1,48 @@
+name: Snap candidate native architecture builds
+on:
+  push:
+    branches: [packaging/snap]
+    paths:
+      - 'packaging/snap/**'
+      - '.github/workflows/snap-candidate-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Stage Snapcraft project
+        run: |
+          mkdir -p snap
+          cp packaging/snap/snapcraft.yaml snap/snapcraft.yaml
+      - uses: snapcore/action-build@v1
+        id: build
+        with:
+          snapcraft-args: --destructive-mode
+      - name: Inspect and install the strict candidate locally
+        env:
+          SNAP_FILE: ${{ steps.build.outputs.snap }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y squashfs-tools
+          test -f "$SNAP_FILE"
+          unsquashfs -cat "$SNAP_FILE" meta/snap.yaml > snap-metadata.yaml
+          grep -q '^confinement: strict' snap-metadata.yaml
+          sudo snap install --dangerous "$SNAP_FILE"
+          snap list kittytune
+          snap connections kittytune
+          sudo snap remove kittytune
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: snap-candidate-${{ matrix.os }}
+          path: |
+            *.snap
+            snap-metadata.yaml
+          if-no-files-found: ignore
