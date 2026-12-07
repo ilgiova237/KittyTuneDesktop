@@ -29,7 +29,9 @@ jobs:
           fi
           sudo systemctl start snapd.socket
           timeout 90s sudo snap wait system seed.loaded
-          for dependency in gnome-46-2404-sdk mesa-2404; do
+          # GNOME extension dependencies must be installed with sudo here;
+          # Snapcraft's noninteractive subprocess has no polkit agent.
+          for dependency in gnome-46-2404-sdk mesa-2404 gtk-common-themes gnome-46-2404; do
             if ! snap list "$dependency" >/dev/null 2>&1; then
               sudo snap install "$dependency" --channel latest/stable
             fi
@@ -50,6 +52,10 @@ jobs:
           snap list kittytune
           snap connections kittytune
           sudo snap remove kittytune
+      - name: Show Snapcraft failure details
+        if: failure()
+        run: |
+          find /home/runner/.local/state/snapcraft/log -name '*.log' -type f -exec tail -n 100 {} \; || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
