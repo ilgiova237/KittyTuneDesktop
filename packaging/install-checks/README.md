@@ -46,3 +46,21 @@ rate limit. Metadata requests now use the runner's read-only GITHUB_TOKEN, which
 is never attached to release-asset downloads or their redirects. Windows MSI
 operations are bounded to three minutes, with one-minute cleanup limits, to
 produce useful failure logs instead of consuming the whole job timeout.
+
+## Debian transition correction
+
+The hosted test confirmed that the unmodified published 2.0 deb leaves 1.9
+installed alongside it. `debian_transition.py` adds Provides, Conflicts and
+Replaces for the legacy `kitty-tune` name to a new `kittytune` package before
+publication. Other control fields, maintainer scripts and payload files are
+preserved. Packages already named `kitty-tune` are copied without self-conflicts.
+The original input is never overwritten.
+
+The release workflow applies this correction before copying the final deb into
+its distribution directory, before publishing checksums. The smoke matrix tests
+a locally rebuilt candidate for Linux; its log and artifact explicitly identify
+that candidate. Windows and macOS continue to test the published installers.
+The published 2.0 deb is not changed by this branch. A maintainer release is
+required to deliver the fix to users and refresh catalog checksums afterwards.
+
+Reference: https://www.debian.org/doc/debian-policy/ch-relationships.html#replacing-whole-packages-forcing-their-removal

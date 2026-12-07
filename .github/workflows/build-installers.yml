@@ -323,7 +323,7 @@ jobs:
           # Same names as the earlier releases: the updater, the AUR package and the Nix package look for them.
           DEB=$(find build/compose/binaries -name '*.deb' | head -n 1)
           RPM=$(find build/compose/binaries -name '*.rpm' | head -n 1)
-          test -n "$DEB" && cp "$DEB" "dist-linux/kitty-tune_${VERSION}_${DEBARCH}.deb"
+          test -n "$DEB" && python3 packaging/install-checks/debian_transition.py "$DEB" "dist-linux/kitty-tune_${VERSION}_${DEBARCH}.deb"
           test -n "$RPM" && cp "$RPM" "dist-linux/kitty-tune-${VERSION}-1.${{ matrix.pkgarch }}.rpm"
           cp KittyTune-*-${{ matrix.pkgarch }}.AppImage dist-linux/
           cp kitty-tune-*-${{ matrix.pkgarch }}.pkg.tar.zst dist-linux/

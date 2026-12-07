@@ -49,10 +49,16 @@ jobs:
           TO_TAG: ${{ inputs.to_tag || 'v2.0.0' }}
           PACKAGE_KIND: ${{ matrix.kind }}
         shell: bash
-        run: python packaging/install-checks/smoke.py --kind "$PACKAGE_KIND" --from-tag "$FROM_TAG" --to-tag "$TO_TAG"
+        run: |
+          args=()
+          if [ "$PACKAGE_KIND" = deb ]; then args+=(--candidate-deb); fi
+          python -m unittest discover -s packaging/install-checks/tests -v
+          python -u packaging/install-checks/smoke.py --kind "$PACKAGE_KIND" --from-tag "$FROM_TAG" --to-tag "$TO_TAG" "${args[@]}"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: package-smoke-${{ matrix.kind }}
-          path: ${{ runner.temp }}/kittytune-install-smoke/*.log
+          path: |
+            ${{ runner.temp }}/kittytune-install-smoke/*.log
+            ${{ runner.temp }}/kittytune-install-smoke/candidate/*.deb
           if-no-files-found: ignore

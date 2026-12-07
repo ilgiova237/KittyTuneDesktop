@@ -26,6 +26,7 @@ def download(tag,kind,root):
     if token:headers['Authorization']='Bearer '+token
     # Authenticate metadata only; never send the token to release-download redirects.
     request=urllib.request.Request(f'https://api.github.com/repos/alan7383/KittyTuneDesktop/releases/tags/{tag}',headers=headers)
+    print('Reading release metadata:',tag,flush=True)
     with urllib.request.urlopen(request,timeout=60) as response:r=json.load(response)
     if r.get('draft') or r.get('prerelease'):raise ValueError('A stable release is required')
     version=tag[1:]
@@ -37,8 +38,12 @@ def download(tag,kind,root):
     a=matches[0];url=f'{BASE}/releases/download/{tag}/{a["name"]}'
     if a.get('browser_download_url')!=url or a.get('state')!='uploaded' or not re.fullmatch('sha256:[0-9a-fA-F]{64}',a.get('digest','')):raise ValueError('Invalid asset metadata')
     dest=root/a['name'];h=hashlib.sha256();size=0
+    print('Downloading:',a['name'],flush=True)
+    started=time.monotonic()
     with urllib.request.urlopen(url,timeout=120) as response,dest.open('wb') as output:
-        while data:=response.read(1024*1024):h.update(data);size+=len(data);output.write(data)
+        while data:=response.read(1024*1024):
+            if time.monotonic()-started>600:raise TimeoutError('Installer download exceeded ten minutes')
+            h.update(data);size+=len(data);output.write(data)
     if h.hexdigest()!=a['digest'][7:].lower() or size!=a['size']:raise ValueError('Corrupt installer')
     return dest
 
@@ -64,6 +69,7 @@ def launch(executable,root):
                 process.wait(timeout=10)
 
 def msi_info(file):
+    print('Reading MSI identity:',file.name,flush=True)
     script='''param($Path)
 $installer=New-Object -ComObject WindowsInstaller.Installer
 $db=$installer.OpenDatabase($Path,0)
@@ -78,7 +84,7 @@ $properties|ConvertTo-Json -Compress
     with tempfile.NamedTemporaryFile(mode='w',suffix='.ps1',delete=False) as handle:
         handle.write(script);path=Path(handle.name)
     try:
-        return json.loads(subprocess.check_output(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(path),str(file)],text=True))
+        return json.loads(subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(path),str(file)],text=True,timeout=60))
     finally:path.unlink(missing_ok=True)
 
 def msi(args,log):
@@ -86,8 +92,15 @@ def msi(args,log):
     result=subprocess.run(['msiexec.exe',*map(str,args),'/qn','/norestart','/L*v',str(log)],timeout=180)
     if result.returncode not in (0,1641,3010):raise RuntimeError(f'MSI failed ({result.returncode}); see {log}')
 
-def smoke(kind,old,new,root):
+def smoke(kind,old,new,root,candidate_deb=False):
     old_file=download(old,kind,root);new_file=download(new,kind,root)
+    if candidate_deb:
+        if kind!='deb':raise ValueError('Candidate transition repair is Debian-only')
+        from debian_transition import repair
+        candidate=root/'candidate'/new_file.name
+        repair(new_file,candidate)
+        new_file=candidate
+        print('Testing a locally rebuilt transition candidate; published release remains unchanged',flush=True)
     if kind=='msi':
         install=root/'installed-app';codes=[]
         try:
@@ -128,6 +141,7 @@ def smoke(kind,old,new,root):
                 result=subprocess.run(['dpkg-query','-W','-f=${db:Status-Status}',installed[0]],capture_output=True,text=True)
                 if result.stdout.strip()=='installed':raise RuntimeError('Package rename left both old and new packages installed; migration needs maintainer review')
             run(['sudo','apt-get','remove','-y',installed[-1]])
+            if any(path.is_file() for path in paths):raise RuntimeError('Package removal left a KittyTune launcher')
         finally:
             if installed:subprocess.run(['sudo','apt-get','remove','-y',*installed],check=False)
     else:
@@ -145,7 +159,7 @@ def smoke(kind,old,new,root):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--kind',choices=['msi','deb','dmg']);p.add_argument('--from-tag');p.add_argument('--to-tag');p.add_argument('--launch-only',type=Path);p.add_argument('--logs',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--kind',choices=['msi','deb','dmg']);p.add_argument('--from-tag');p.add_argument('--to-tag');p.add_argument('--launch-only',type=Path);p.add_argument('--logs',type=Path);p.add_argument('--candidate-deb',action='store_true');a=p.parse_args()
     if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('RUNNER_KIND')!='github-hosted' or not os.environ.get('RUNNER_TEMP'):
         p.error('Only run on a disposable GitHub-hosted runner; this script installs system packages')
     if a.launch_only:
@@ -161,7 +175,7 @@ def main():
     sentinels=[]
     for directory in paths:
         directory.mkdir(parents=True);file=directory/'smoke-preserve.txt';file.write_text('preserve user data\n');sentinels.append(file)
-    smoke(a.kind,a.from_tag,a.to_tag,root)
+    smoke(a.kind,a.from_tag,a.to_tag,root,a.candidate_deb)
     if not all(file.read_text()=='preserve user data\n' for file in sentinels):raise RuntimeError('Installation lifecycle changed user data')
     print('PASS: install, upgrade, launch, removal and user-data preservation')
 
