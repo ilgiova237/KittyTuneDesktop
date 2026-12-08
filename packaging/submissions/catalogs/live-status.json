@@ -60,7 +60,7 @@
       "maintainer_can_modify": false
     },
     "chocolatey": {
-      "status": "uploadable-package-built-awaiting-publisher-sign-in-and-upload",
+      "status": "publisher-signed-in-awaiting-environment-api-key-and-submission",
       "build_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48103819511",
       "artifact_id": 16187197172,
       "artifact_name": "kittytune-chocolatey-2.0.0",
@@ -68,7 +68,17 @@
       "sha256": "eba542c0917153f57a82fec6a75a8532588e5c65b2df87aea1b656e2486721ac",
       "contains_application_binaries": false,
       "native_lifecycle_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47850559993",
-      "community_published": false
+      "community_published": false,
+      "website_upload_supported": false,
+      "publisher_workflow": "https://github.com/ilgiova237/KittyTuneDesktop/blob/master/.github/workflows/publish-tested-chocolatey.yml",
+      "publisher_workflow_commit": "1c783fe4001ae3f523849869fcf71fa14c538095",
+      "publisher_verification_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48110233980",
+      "publisher_verification": "success; publish job intentionally skipped",
+      "publisher_environment": "chocolatey-publish",
+      "publisher_environment_id": 30021406611,
+      "publisher_environment_branch": "master",
+      "publisher_secret_name": "CHOCOLATEY_API_KEY",
+      "publisher_secret_configured": false
     },
     "snap": {
       "status": "native-builds-and-local-install-passed-awaiting-desktop-tests-and-publisher-access",
