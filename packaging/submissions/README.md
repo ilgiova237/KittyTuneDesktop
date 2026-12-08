@@ -55,7 +55,7 @@ submission. No PR needs to be cancelled or duplicated to use this handoff.
 | Direct Windows MSI lifecycle | Passed on native `windows-2022`: verified downloads, both MSI identities, 1.9-to-2.0 installation/upgrade, both GUI launch probes, removal and user-data preservation: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383476550). Native PowerShell phases and isolated MSI output replaced the stalled monolithic Bash invocation. |
 | Debian transition / macOS lifecycle | Rebuilt Linux transition candidate passed: [Linux job](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383477082). Native Apple Silicon DMG lifecycle passed: [Mac run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). Published 2.0 Debian bytes remain unchanged. |
 | Managed updates | Sources compiled and seven ownership-policy tests passed on Windows, Ubuntu and macOS: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47694614798). A future app release must include the behavior. |
-| Release refresh | Five local tests pass, including the duplicate-MSI-switch regression fix. The tool prepares metadata changes for review and does not publish them. |
+| Package maintenance program | Ordinary Python + GitHub Actions, with no GPT runtime. 16 tests and the real eight-asset/eight-format integration passed, including an idempotent second run: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48053338617). It can create update PRs after Alan merges it and enables Actions PR creation; external catalog publishing remains separate. |
 | WinGet / AppImageHub / AppStream | Definitions or metadata validated; external acceptance and every runtime feature are not established by static checks. |
 
 A successful package build or ten-second launch probe does not establish audio,
@@ -81,6 +81,28 @@ All packaging sources and hashes currently target 2.0.0. The `/latest` GitHub
 endpoint still points to the 1.9 bridge release; use the highest stable semantic
 version from the release list when refreshing. Review any newer release that
 appears after this snapshot instead of copying stale hashes.
+
+## Program-based maintenance after merge
+
+The release-tools PR now includes the real Python program, with no GPT runtime:
+
+- [Updater source](https://github.com/ilgiova237/KittyTuneDesktop/blob/packaging/release-tools/packaging/release-tools/auto_update.py)
+- [Git/PR writer](https://github.com/ilgiova237/KittyTuneDesktop/blob/packaging/release-tools/packaging/release-tools/publish_update.py)
+- [Scheduled workflow](https://github.com/ilgiova237/KittyTuneDesktop/blob/packaging/release-tools/.github/workflows/prepare-package-update.yml)
+- [Setup and test documentation](https://github.com/ilgiova237/KittyTuneDesktop/blob/packaging/release-tools/packaging/release-tools/README.md)
+
+Once Alan merges the desired package definitions and the release-tools PR into
+the default branch, a repository administrator enables **Settings > Actions >
+General > Workflow permissions > Allow GitHub Actions to create and approve
+pull requests**. The program creates drafts; it does not approve or merge them.
+Run **Maintain package-manager definitions** manually with publication disabled
+once to inspect its report. The daily 07:17 UTC schedule and stable-release
+trigger can then create versioned update PRs using the built-in GitHub token.
+No external catalog credentials or LLM service/API keys are needed for that.
+
+The schedule is not active merely because the files exist on this fork feature
+branch. Fork preparation runs are tests only. Source/download links continue to
+point to Alan, and program publication is restricted to the original repository.
 
 ## External destinations and human steps
 

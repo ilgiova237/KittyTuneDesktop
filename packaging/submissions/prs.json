@@ -102,7 +102,7 @@
     {
       "id": "release-tools",
       "branch": "packaging/release-tools",
-      "title": "Add verified package metadata refresh tooling",
+      "title": "Automate verified package updates with Python and GitHub Actions",
       "readiness": "tested",
       "body_file": "pr-descriptions/release-tools.md",
       "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/release-tools?expand=1"
