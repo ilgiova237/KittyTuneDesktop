@@ -4,28 +4,21 @@ Preparation snapshot: 8 December 2026, for upstream release **v2.0.0**.
 The original application is **https://github.com/alan7383/KittyTuneDesktop**.
 The `ilgiova237` fork holds development branches and disposable test runs.
 Package downloads, update metadata and project links use Alan's upstream
-repository or official website. AppImageHub's existing upstream listing is live;
-the other package feeds and store submissions are not claimed published.
+repository or official website. AppImageHub's upstream listing and the custom Scoop/Homebrew catalogs are live.
+WinGet catalog PR #500128 is open and awaits personal CLA acceptance and review.
 
 This directory contains 15 application-repository PR descriptions, branch links,
 a machine-readable index and an optional GitHub CLI submission helper. They are
 for PRs **to Alan's application repository**, not automated external catalog PRs.
 External platforms have separate review, account and contribution requirements.
 
-For the newly requested WinGet, Scoop, Homebrew and AppImageHub work, see
-[the external catalog bundle](catalogs/README.md). It includes a real Python
-publication helper, `publish_catalogs.py`, separate from `open_prs.py`:
-
-```powershell
-py -3 packaging/submissions/publish_catalogs.py
-py -3 packaging/submissions/publish_catalogs.py --submit
-```
-
-The first command previews. Publication requires an authorized GitHub CLI
-session as ilgiova237. It creates a draft WinGet catalog PR and dedicated public
-Scoop/Homebrew catalogs using Alan's release assets; it never duplicates the
-existing AppImageHub listing. Current catalog popularity rules exclude
-KittyTune from Scoop Extras and Homebrew Cask, so these two use custom catalogs.
+For the external catalog work, see [live publication status and commands](catalogs/README.md).
+WinGet PR https://github.com/microsoft/winget-pkgs/pull/500128 is open.
+The custom Scoop bucket and Homebrew tap are published under ilgiova237, with
+all app sources/downloads pointing to Alan. They include an active daily Python
+maintenance workflow with no GPT runtime. Do not create duplicate submissions.
+`publish_catalogs.py` remains an initial-publication helper and safely skips
+matching existing recipes and an existing WinGet PR; eight guard checks pass.
 
 ## When back at your PC
 
@@ -53,9 +46,10 @@ are explicitly described as such; opening a draft does not mark checks passed.
 You can also use the comparison links in `prs.json` and paste the corresponding
 PR description manually in GitHub's UI.
 
-The connected integration could save the fork branches but returned HTTP 403
-when attempting an upstream PR. This is an access limitation, not a pending
-submission. No PR needs to be cancelled or duplicated to use this handoff.
+The connected integration still returns HTTP 403 for upstream PR creation.
+Browser authentication resolved external publication: WinGet PR #500128 is now
+open. The 15 application-repository PRs in this handoff remain separate and
+are not claimed submitted to Alan by this external publication work.
 
 ## Verified automated checks and release follow-up
 
@@ -72,7 +66,7 @@ submission. No PR needs to be cancelled or duplicated to use this handoff.
 | Debian transition / macOS lifecycle | Rebuilt Linux transition candidate passed: [Linux job](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383477082). Native Apple Silicon DMG lifecycle passed: [Mac run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). Published 2.0 Debian bytes remain unchanged. |
 | Managed updates | Sources compiled and seven ownership-policy tests passed on Windows, Ubuntu and macOS: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47694614798). A future app release must include the behavior. |
 | Package maintenance program | Ordinary Python + GitHub Actions, with no GPT runtime. 16 tests and the real eight-asset/eight-format integration passed, including an idempotent second run: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48053338617). It can create update PRs after Alan merges it and enables Actions PR creation; external catalog publishing remains separate. |
-| WinGet | Native CLI validation, installation, exact MSI identity/version, per-user MSI scope and removal passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261). The community-catalog PR still requires authenticated submission and review. |
+| WinGet | Native client checks passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261). [Catalog PR #500128](https://github.com/microsoft/winget-pkgs/pull/500128) is open; Microsoft requires personal CLA acceptance and catalog review. |
 | AppImageHub | Already live at https://appimage.github.io/KittyTuneDesktop/, with Alan as the upstream/download source. |
 | AppStream | Metadata validated; this is integration metadata, not an independent store listing. |
 
@@ -126,10 +120,10 @@ point to Alan, and program publication is restricted to the original repository.
 
 | Platform | Prepared files | Destination / remaining action |
 | --- | --- | --- |
-| WinGet | `packaging/winget/manifests/` on `packaging/winget` | Copy the versioned manifest directory to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), validate with current WinGet tools and submit a catalog PR. |
-| Scoop | `packaging/scoop/bucket/kittytune.json` on `packaging/scoop` | Submit to an appropriate maintained bucket such as [ScoopInstaller/Extras](https://github.com/ScoopInstaller/Extras) if eligible, or an agreed Alan-owned bucket. A bucket needs its expected root layout; adding the application repo with a nested packaging directory does not publish a working bucket. |
+| WinGet | `packaging/winget/manifests/` on `packaging/winget` | Already submitted as [catalog PR #500128](https://github.com/microsoft/winget-pkgs/pull/500128). Personal CLA acceptance and Microsoft checks/review remain; do not duplicate it. |
+| Scoop | `packaging/scoop/bucket/kittytune.json` on `packaging/scoop` | Published in [ilgiova237/scoop-kittytune](https://github.com/ilgiova237/scoop-kittytune), with the correct root-level bucket directory and active Python maintenance. Public-bucket install/launch/removal passed. |
 | Chocolatey | `packaging/chocolatey/` on `packaging/chocolatey` | Use an agreed publisher account to pack and publish to [Chocolatey Community](https://community.chocolatey.org/). Review feed rules, MSI scope and moderation; test success alone does not grant catalog acceptance. |
-| Homebrew | `packaging/homebrew/Casks/kittytune.rb` on `packaging/homebrew` | Mac checks passed. Publish the dedicated custom tap using `publish_catalogs.py`; current main-catalog notability criteria are not met. Do not remove quarantine to hide signing issues. |
+| Homebrew | `packaging/homebrew/Casks/kittytune.rb` on `packaging/homebrew` | Published in [ilgiova237/homebrew-kittytune](https://github.com/ilgiova237/homebrew-kittytune), with root-level Casks and active Python maintenance. Fresh public-tap style/audit/livecheck/install/removal passed on both native Intel and Apple Silicon runners; see the linked live status. |
 | Pacstall | `packaging/pacstall/kittytune-deb.pacscript` on `packaging/pacstall` | Agree a maintainer, then copy to `packages/kittytune-deb/kittytune-deb.pacscript` in [pacstall-programs](https://github.com/pacstall/pacstall-programs), run current checks and submit. |
 | AppImageHub | Existing `data/KittyTuneDesktop` in the external catalog | Already live at https://appimage.github.io/KittyTuneDesktop/, pointing to Alan. PR #11241 was merged on 7 November 2026. Do not submit a duplicate named KittyTune. |
 | AM / AppMan | `packaging/am/programs/{x86_64,aarch64}/kittytune` on `packaging/am` | A human reviews the generated scripts and copies them into the matching [ivan-hc/AM](https://github.com/ivan-hc/AM) catalog paths and architecture app lists. AppMan uses that same catalog. Follow AM's human authorship and review rules for the external contribution. |
@@ -139,7 +133,8 @@ point to Alan, and program publication is restricted to the original repository.
 | Flathub | `packaging/flatpak-readiness/` on `packaging/flatpak-readiness` | Research only. A human must author/review the actual packaging and handle submission in line with [Flathub requirements](https://docs.flathub.org/docs/for-app-authors/requirements). This handoff contains no Flathub manifest, external submission text or automation. |
 | AppStream | `packaging/appstream/` on `packaging/appstream` | Merge and integrate metadata into the application's Linux artifacts. AppStream is metadata, not an independent store account. |
 
-The external catalog descriptions above are routing instructions, not completed
+The linked Scoop/Homebrew catalogs and WinGet PR are actual external results.
+Other external catalog descriptions above remain routing instructions, not completed
 submissions. Do not name yourself or Alan as an external package maintainer
 without agreement to maintain it. Follow the specific catalog's current human
 review/disclosure requirements; the application PR descriptions in this folder

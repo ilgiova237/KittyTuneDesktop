@@ -1,93 +1,83 @@
 # External catalog publication
 
-Checked 8 December 2026. Package version: 2.0.0.
-All application, asset and update URLs point to Alan's original repository:
-https://github.com/alan7383/KittyTuneDesktop.
+Updated 8 December 2026. All application, download and update URLs point to
+https://github.com/alan7383/KittyTuneDesktop or its official website.
 
-| Platform | Verified status | Publication route |
+| Platform | Actual result | Remaining work |
 | --- | --- | --- |
-| AppImageHub | Already live, pointing to Alan | https://appimage.github.io/KittyTuneDesktop/. Existing catalog PR https://github.com/AppImage/appimage.github.io/pull/11241 was merged on 7 November. Do not submit a duplicate named KittyTune. |
-| WinGet | Native WinGet validate/install/per-user scope/uninstall passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261). Direct MSI upgrade/launch/data-preservation testing also passed. | One draft PR in microsoft/winget-pkgs containing only the 2.0.0 directory. The contributor personally handles any Microsoft CLA request; the program does not sign it. |
-| Scoop | Real installation/upgrade/launch/removal passed | Publish a dedicated ilgiova237/scoop-kittytune bucket, with bucket/kittytune.json at its root. Scoop Extras' package-request criteria require greater popularity than the current 33 stars/7 forks. Do not falsely tick that requirement. |
-| Homebrew | Intel and native Apple Silicon checks passed | Publish a dedicated ilgiova237/homebrew-kittytune tap, with Casks/kittytune.rb at its root. Homebrew Cask's main catalog currently rejects GitHub projects below its notability threshold. |
+| WinGet | [PR #500128](https://github.com/microsoft/winget-pkgs/pull/500128) is open in Microsoft's repository. It adds exactly the three 2.0.0 manifests. | Microsoft's bot requires personal CLA acceptance, then catalog validation/review and publication. This is not yet a live WinGet entry. |
+| Scoop | [Public custom bucket](https://github.com/ilgiova237/scoop-kittytune), with bucket/kittytune.json at its root. | Public-bucket installation, GUI launch and removal passed: [run](https://github.com/ilgiova237/scoop-kittytune/actions/runs/48080473997). |
+| Homebrew | [Public custom tap](https://github.com/ilgiova237/homebrew-kittytune), with Casks/kittytune.rb at its root. | Fresh public-tap checks: [run](https://github.com/ilgiova237/homebrew-kittytune/actions/runs/48080428259). Public-tap style, audit, livecheck, installation and removal passed on both native Apple Silicon and Intel runners. |
+| AppImageHub | [Existing live entry](https://appimage.github.io/KittyTuneDesktop/) points to Alan. | None for the listing. Existing [PR #11241](https://github.com/AppImage/appimage.github.io/pull/11241) was merged on 7 November. No duplicate named KittyTune is needed. |
 
-The two dedicated repositories contain package definitions only. They are not
-application forks and do not host or substitute the application binaries.
-They are community catalogs, not official Alan-owned feeds. The existing
-KittyTuneDesktop fork remains the development/test repository.
+Scoop and Homebrew are custom community catalogs. This does not claim inclusion
+in Scoop Extras or Homebrew's main Cask catalog, whose popularity criteria the
+project currently does not meet. The catalog repositories contain recipes and
+maintenance tools; they do not host application binaries or replace Alan's repo.
+The KittyTuneDesktop development fork remains for development and tests.
 
-## Preview and publish
+## Install now from the published custom catalogs
 
-Use the fresh checkout described in ../README.md. Install the GitHub CLI and
-authenticate as ilgiova237, then run in PowerShell:
-
-```powershell
-py -3 packaging/submissions/publish_catalogs.py
-gh auth login
-py -3 packaging/submissions/publish_catalogs.py --submit
-```
-
-This ordinary Python program makes GitHub API calls through your authorized
-GitHub CLI session. It does not use GPT, another LLM, or a scheduled chat task.
-Preview creates nothing and does not require authentication. `--only winget`,
-`--only scoop homebrew`, or `--only appimagehub` limits its scope.
-
-Publication verifies the highest stable upstream release is still 2.0.0 and
-compares the four relevant asset digests to the prepared definitions. It stops
-if the release changed. It creates the two public dedicated repositories and
-their real root-level package definitions, plus a WinGet fork and draft PR.
-It uses one meaningful package commit per destination, does not force-update
-branches, does not overwrite differing pre-existing catalog files, and checks
-for existing WinGet PRs before opening another. It never submits AppImageHub
-again. Re-running after a partial failure skips matching published catalogs;
-inspect any differing or incompletely initialized repository before retrying.
-
-Creating the WinGet PR is not catalog publication: Microsoft must validate and
-merge it, and its source must refresh. Review the draft, resolve any feedback,
-handle the CLA personally if requested, then mark the PR ready.
-
-## Install after the custom catalogs are actually published
+PowerShell:
 
 ```powershell
 scoop bucket add kittytune https://github.com/ilgiova237/scoop-kittytune
-scoop install kittytune
+scoop install kittytune/kittytune
 ```
 
-On macOS:
+macOS:
 
 ```sh
 brew install --cask ilgiova237/kittytune/kittytune
 ```
 
-These commands depend on repositories that are not created merely by this
-handoff. Neither feed is claimed live until publication succeeds and its files
-are checked. The program does not add a schedule to these new catalogs: Scoop's
-checkver/autoupdate and Homebrew's livecheck are included, but those definitions
-alone do not commit future releases. The separate release-tools PR prepares
-future definition updates in Alan's repository after merge; external catalog
-propagation still needs to be connected after publication.
+Quit KittyTune before updating through its package manager. Normal uninstall
+preserves app data. The published 2.0.0 app does not yet include the prepared
+package-ownership integration, so use the package manager for updates.
 
-## Access blocker observed during preparation
+## Active maintenance without GPT
 
-The connected integration can write the development fork but has no repository
-creation/forking operation and cannot create upstream PRs with its current
-permissions. The GitHub CLI has no authenticated account, and the cloud browser
-redirects the fork action to sign-in. No WinGet PR or custom catalog has been
-created through this session. This is not a review queue or a timed wait.
+Both custom catalogs have an enabled `.github/workflows/catalog.yml` on main,
+scheduled daily at **07:23 UTC**, and supporting a manual Actions run.
+The normal Python updater selects Alan's highest stable semantic release,
+checks official uploaded asset metadata, file size and SHA-256, then inspects
+the portable ZIP's version/x64 executable or both DMGs' identity/version and
+minimum macOS. A changed identity/layout/checksum or increased minimum OS
+stops the update. Only the recipe can be committed, with a non-forced push.
+An already-current release makes no commit and downloads no binaries.
 
-## Contribution policies checked
+The workflows include write-guard tests, a real upstream-asset refresh in a
+disposable fixture, and an idempotent second run. Those checks passed for both
+catalogs. Public installation checks run on Windows and native Intel/Apple
+Silicon Mac runners. Workflow `maintain` is intentionally skipped on a push:
+scheduled/manual runs perform maintenance, preventing commit loops.
 
-- https://github.com/microsoft/winget-pkgs/blob/master/AGENTS.md
-- https://github.com/microsoft/winget-pkgs/blob/master/.github/copilot-instructions.md
-- https://github.com/microsoft/winget-pkgs/blob/master/.github/PULL_REQUEST_TEMPLATE.md
-- https://github.com/ScoopInstaller/.github/blob/main/.github/CONTRIBUTING.md
-- https://github.com/ScoopInstaller/Extras/blob/master/.github/ISSUE_TEMPLATE/package-request.yml
-- https://github.com/Homebrew/homebrew-cask/blob/main/AGENTS.md
-- https://github.com/AppImage/appimage.github.io/blob/master/README.md
+No GPT task, LLM API key, external publisher credential or development-fork
+branch is used at runtime. GitHub's built-in token handles catalog commits.
+WinGet's external review and contributor-license agreement remain separate;
+this does not claim automatic external WinGet PR publication for future releases.
 
-The native WinGet test uses the documented 1.10 schema for its standard MSI
-fields. It verifies MSI context 2 through the Windows Installer API and the
-manifest explicitly passes ALLUSERS=2 MSIINSTALLPERUSER=1. The publication
-helper passed seven guard tests and was checked against live upstream release
-metadata and all four relevant asset digests. Actual external writes remain
-blocked by authentication and have not been claimed tested or published.
+## WinGet's personal agreement step
+
+Microsoft posted its agreement and exact acceptance instructions in
+[this bot comment](https://github.com/microsoft/winget-pkgs/pull/500128#issuecomment-7519688597).
+The contributor must read it and choose the correct personal/employer option.
+No acceptance has been posted on the contributor's behalf. This is a real
+required step, not a timed publishing queue. After acceptance, Microsoft still
+needs to validate and merge the catalog change.
+
+Native WinGet validation, local-manifest installation, exact MSI identity and
+version, per-user scope (Windows Installer context 2), and WinGet uninstall
+passed before submission: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261).
+The standard MSI fields use documented schema 1.10 for client compatibility.
+The manifest explicitly sets ALLUSERS=2 MSIINSTALLPERUSER=1.
+
+## Initial-publication helper
+
+`../publish_catalogs.py` remains available for an initial-publication preview
+and authenticated GitHub CLI submission. It is an ordinary Python program,
+with eight guard checks, not a GPT automation. It skips an existing WinGet PR
+and matching published recipes without rewriting evolved README files.
+Do not open another WinGet PR or recreate the already-published catalogs.
+`../open_prs.py` is a different helper for the prepared application-repository
+PRs to Alan; this external work does not claim those app PRs were submitted.

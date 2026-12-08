@@ -49,6 +49,15 @@ class CatalogPublicationTests(unittest.TestCase):
             PROGRAM.submit_winget()
         self.assertEqual(api.call_count, 1)
 
+    def test_published_recipe_is_idempotent_when_catalog_docs_evolve(self):
+        metadata = {"fork": False, "private": False}
+        content = PROGRAM.bundled('scoop')['bucket/kittytune.json']
+        item = {"content": base64.b64encode(content.encode()).decode()}
+        with patch.object(PROGRAM, "api", side_effect=[metadata, item]) as api, contextlib.redirect_stdout(io.StringIO()) as output:
+            PROGRAM.publish_custom('scoop')
+        self.assertIn('Already published', output.getvalue())
+        self.assertEqual(api.call_count, 2)
+
     def test_existing_winget_pr_is_not_duplicated(self):
         with patch.object(PROGRAM, "api", side_effect=[None, {"items": [{"html_url": "https://github.com/microsoft/winget-pkgs/pull/123"}]}]) as api, contextlib.redirect_stdout(io.StringIO()):
             PROGRAM.submit_winget()

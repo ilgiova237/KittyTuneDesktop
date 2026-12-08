@@ -1,0 +1,49 @@
+{
+  "checked_on": "2026-12-08",
+  "application_repository": "alan7383/KittyTuneDesktop",
+  "platforms": {
+    "winget": {
+      "status": "submitted-awaiting-personal-cla-and-microsoft-review",
+      "pull_request": "https://github.com/microsoft/winget-pkgs/pull/500128",
+      "head_commit": "9550e80645aa94e78a2bbdab7cc9cc3b15320b80",
+      "manifest_version": "1.10.0",
+      "package_version": "2.0.0",
+      "maintainer_can_modify": false,
+      "cla_comment": "https://github.com/microsoft/winget-pkgs/pull/500128#issuecomment-7519688597",
+      "native_validation_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261"
+    },
+    "scoop": {
+      "status": "published-custom-bucket",
+      "repository": "https://github.com/ilgiova237/scoop-kittytune",
+      "recipe": "bucket/kittytune.json",
+      "head_commit": "748167b52ccba2ec0f42e89c986fd73c8b710fc3",
+      "passed_public_catalog_and_updater_run": "https://github.com/ilgiova237/scoop-kittytune/actions/runs/48080473997",
+      "maintenance_workflow_state": "active",
+      "schedule_utc": "23 7 * * *"
+    },
+    "homebrew": {
+      "status": "published-custom-tap",
+      "repository": "https://github.com/ilgiova237/homebrew-kittytune",
+      "recipe": "Casks/kittytune.rb",
+      "head_commit": "c1ebed8fd2cdda322666bfef6fd38074bb2b602d",
+      "passed_public_catalog_and_updater_run": "https://github.com/ilgiova237/homebrew-kittytune/actions/runs/48080428259",
+      "architectures_tested": [
+        "arm64",
+        "x86_64"
+      ],
+      "maintenance_workflow_state": "active",
+      "schedule_utc": "23 7 * * *"
+    },
+    "appimagehub": {
+      "status": "already-published",
+      "url": "https://appimage.github.io/KittyTuneDesktop/",
+      "original_merged_pull_request": "https://github.com/AppImage/appimage.github.io/pull/11241"
+    }
+  },
+  "notes": [
+    "All application, binary and update URLs use Alan's upstream; custom repositories hold recipes and maintenance code only.",
+    "Scheduled maintenance is configured on the custom catalogs' default main branches; maintain jobs intentionally skip push events.",
+    "Scoop/Homebrew public-install and real-update-fixture checks passed. WinGet still needs personal CLA acceptance and Microsoft catalog validation/review.",
+    "No application-repository PRs to Alan were submitted by this external publication work."
+  ]
+}

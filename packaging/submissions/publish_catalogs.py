@@ -112,6 +112,8 @@ def publish_custom(platform):
         raise RuntimeError("Expected a public dedicated catalog: " + repo)
     if not created:
         for file, content in files.items():
+            if file == 'README.md':
+                continue  # Catalog documentation evolves independently of the recipe.
             item = api(f"repos/{repo}/contents/{file}", missing_ok=True)
             if not item or base64.b64decode(item["content"]).decode("utf-8") != content:
                 raise RuntimeError("Existing catalog differs; inspect it before changing: " + repo)
