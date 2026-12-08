@@ -3,14 +3,20 @@
   "application_repository": "alan7383/KittyTuneDesktop",
   "platforms": {
     "winget": {
-      "status": "submitted-awaiting-personal-cla-and-microsoft-review",
+      "status": "validation-passed-awaiting-moderator-approval-merge-publication",
       "pull_request": "https://github.com/microsoft/winget-pkgs/pull/500128",
       "head_commit": "9550e80645aa94e78a2bbdab7cc9cc3b15320b80",
       "manifest_version": "1.10.0",
       "package_version": "2.0.0",
       "maintainer_can_modify": false,
       "cla_comment": "https://github.com/microsoft/winget-pkgs/pull/500128#issuecomment-7519688597",
-      "native_validation_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261"
+      "native_validation_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261",
+      "cla_status": "success",
+      "microsoft_validation_labels": [
+        "Azure-Pipeline-Passed",
+        "Validation-Completed"
+      ],
+      "cla_acceptance_comment": "https://github.com/microsoft/winget-pkgs/pull/500128#issuecomment-7520470626"
     },
     "scoop": {
       "status": "published-custom-bucket",
@@ -38,12 +44,74 @@
       "status": "already-published",
       "url": "https://appimage.github.io/KittyTuneDesktop/",
       "original_merged_pull_request": "https://github.com/AppImage/appimage.github.io/pull/11241"
+    },
+    "pacstall": {
+      "status": "submitted-awaiting-catalog-ci-review-and-merge",
+      "pull_request": "https://github.com/pacstall/pacstall-programs/pull/9727",
+      "head_commit": "45b5fd3b9f9021618db9375b7de346b2aec23d6a",
+      "local_git_commit": "c12a520dfa2bb4f10a4de353a9dc36fbc8d21afa",
+      "local_checks": "all applicable repository pre-commit hooks passed",
+      "uploaded_blobs_match_local_commit": true,
+      "architectures_tested": [
+        "amd64",
+        "arm64"
+      ],
+      "native_test_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783894017",
+      "maintainer_can_modify": false
+    },
+    "chocolatey": {
+      "status": "uploadable-package-built-awaiting-publisher-sign-in-and-upload",
+      "build_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48103819511",
+      "artifact_id": 16187197172,
+      "artifact_name": "kittytune-chocolatey-2.0.0",
+      "package_name": "kittytune.2.0.0.nupkg",
+      "sha256": "eba542c0917153f57a82fec6a75a8532588e5c65b2df87aea1b656e2486721ac",
+      "contains_application_binaries": false,
+      "native_lifecycle_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47850559993",
+      "community_published": false
+    },
+    "snap": {
+      "status": "native-builds-and-local-install-passed-awaiting-desktop-tests-and-publisher-access",
+      "grade": "devel",
+      "stable_ready": false,
+      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47784013077",
+      "source_branch": "packaging/snap"
+    },
+    "am_appman": {
+      "status": "tested-candidate-awaiting-required-human-line-review-and-human-authored-submission",
+      "source_branch": "packaging/am",
+      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783850107",
+      "policy": "https://github.com/ivan-hc/AM/blob/main/CONTRIBUTING.md"
+    },
+    "nixpkgs": {
+      "status": "native-builds-passed-awaiting-responsible-human-review-and-human-authored-submission",
+      "source_branch": "packaging/nixpkgs",
+      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47780216145",
+      "policy": "https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy"
+    },
+    "alternativeto": {
+      "status": "factual-draft-ready-awaiting-account-sign-in-and-submission",
+      "source_branch": "packaging/alternativeto",
+      "duplicate_search": "https://alternativeto.net/browse/search/?q=KittyTune",
+      "duplicate_search_result": "No apps found on 8 December 2026"
+    },
+    "flathub": {
+      "status": "research-only-human-authored-packaging-and-submission-required",
+      "source_branch": "packaging/flatpak-readiness",
+      "policy": "https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy",
+      "manifest_created": false,
+      "submission_created": false
+    },
+    "appstream": {
+      "status": "validated-metadata-awaiting-upstream-integration-not-a-catalog",
+      "source_branch": "packaging/appstream"
     }
   },
   "notes": [
     "All application, binary and update URLs use Alan's upstream; custom repositories hold recipes and maintenance code only.",
     "Scheduled maintenance is configured on the custom catalogs' default main branches; maintain jobs intentionally skip push events.",
-    "Scoop/Homebrew public-install and real-update-fixture checks passed. WinGet still needs personal CLA acceptance and Microsoft catalog validation/review.",
-    "No application-repository PRs to Alan were submitted by this external publication work."
+    "Scoop/Homebrew public-install and real-update-fixture checks passed. WinGet CLA and all Microsoft validations passed; moderator review/merge/publication remain.",
+    "No application-repository PRs to Alan were submitted by this external publication work.",
+    "Pacstall was prepared and committed with local Git and all repository pre-commit hooks; four API-published Git blobs were checked against that exact local commit. The connector cannot create upstream PRs, so the authenticated GitHub web form submitted PR #9727."
   ]
 }

@@ -5,7 +5,7 @@ https://github.com/alan7383/KittyTuneDesktop or its official website.
 
 | Platform | Actual result | Remaining work |
 | --- | --- | --- |
-| WinGet | [PR #500128](https://github.com/microsoft/winget-pkgs/pull/500128) is open in Microsoft's repository. It adds exactly the three 2.0.0 manifests. | Microsoft's bot requires personal CLA acceptance, then catalog validation/review and publication. This is not yet a live WinGet entry. |
+| WinGet | [PR #500128](https://github.com/microsoft/winget-pkgs/pull/500128) is open in Microsoft's repository. It adds exactly the three 2.0.0 manifests. | The contributor posted CLA acceptance; the CLA and all Microsoft validations passed (Validation-Completed and Azure-Pipeline-Passed). Moderator approval, merge and publication remain. This is not yet a live WinGet entry. |
 | Scoop | [Public custom bucket](https://github.com/ilgiova237/scoop-kittytune), with bucket/kittytune.json at its root. | Public-bucket installation, GUI launch and removal passed: [run](https://github.com/ilgiova237/scoop-kittytune/actions/runs/48080473997). |
 | Homebrew | [Public custom tap](https://github.com/ilgiova237/homebrew-kittytune), with Casks/kittytune.rb at its root. | Fresh public-tap checks: [run](https://github.com/ilgiova237/homebrew-kittytune/actions/runs/48080428259). Public-tap style, audit, livecheck, installation and removal passed on both native Apple Silicon and Intel runners. |
 | AppImageHub | [Existing live entry](https://appimage.github.io/KittyTuneDesktop/) points to Alan. | None for the listing. Existing [PR #11241](https://github.com/AppImage/appimage.github.io/pull/11241) was merged on 7 November. No duplicate named KittyTune is needed. |
@@ -57,14 +57,9 @@ branch is used at runtime. GitHub's built-in token handles catalog commits.
 WinGet's external review and contributor-license agreement remain separate;
 this does not claim automatic external WinGet PR publication for future releases.
 
-## WinGet's personal agreement step
+## WinGet validation and review
 
-Microsoft posted its agreement and exact acceptance instructions in
-[this bot comment](https://github.com/microsoft/winget-pkgs/pull/500128#issuecomment-7519688597).
-The contributor must read it and choose the correct personal/employer option.
-No acceptance has been posted on the contributor's behalf. This is a real
-required step, not a timed publishing queue. After acceptance, Microsoft still
-needs to validate and merge the catalog change.
+The contributor personally posted [CLA acceptance](https://github.com/microsoft/winget-pkgs/pull/500128#issuecomment-7520470626). The CLA check passed. All Microsoft catalog validations passed and the PR has `Validation-Completed` and `Azure-Pipeline-Passed`. The bot now asks for a community moderator's approval; the PR is still open and is not yet a live WinGet entry.
 
 Native WinGet validation, local-manifest installation, exact MSI identity and
 version, per-user scope (Windows Installer context 2), and WinGet uninstall
@@ -81,3 +76,28 @@ and matching published recipes without rewriting evolved README files.
 Do not open another WinGet PR or recreate the already-published catalogs.
 `../open_prs.py` is a different helper for the prepared application-repository
 PRs to Alan; this external work does not claim those app PRs were submitted.
+
+## Remaining external platforms
+
+| Platform | Actual result | Remaining work |
+| --- | --- | --- |
+| Pacstall | [PR #9727](https://github.com/pacstall/pacstall-programs/pull/9727), one commit / four files, with exact upstream 2.0.0 amd64 and arm64 assets. Local Git/pre-commit checks passed, including generated indexes. Native installation/removal previously passed on both architectures. | Catalog CI/review/merge. Do not duplicate the PR or call it live. |
+| Chocolatey | [Windows package build](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48103819511) passed and produced artifact `kittytune-chocolatey-2.0.0`. It contains `kittytune.2.0.0.nupkg`, `SHA256SUMS` and `BUILD.txt`. The nupkg holds recipes only; its MSI URL is Alan's original release. | Publisher account sign-in, actual upload and Community Repository moderation. No public package is claimed. |
+| Snap | Native builds and strict local installation/removal passed on both architectures. | Publisher access/name registration and target-desktop functionality tests. Keep `grade: devel`; do not publish to stable before verification. |
+| AM / AppMan | Both managers' native lifecycle tests passed on both architectures. | AM requires a human to review the code line by line, author their own commit/PR description and respond to review. The agent has not claimed that human review or submitted for the user. |
+| Nixpkgs | Native x86_64-linux and aarch64-linux derivation builds passed. | A responsible human must review/understand the contribution, provide required assistance attribution, write the external prose and handle review under Nixpkgs' policy. |
+| AlternativeTo | Factual listing text is ready on `packaging/alternativeto`. The live site search found no KittyTune entry. | Account sign-in and actual listing submission/moderation. No votes, ratings or reviews are involved. |
+| Flathub | Research and artifact audit only. | Flathub prohibits agent-authored/assisted manifests and agent submission/review interactions. A human must do that packaging and submission. No Flatpak manifest or PR has been created. |
+| AppStream | Validated integration metadata. | Alan must merge/integrate it in the application release. This is not a separate store. |
+
+The Chocolatey nupkg SHA-256 is
+`eba542c0917153f57a82fec6a75a8532588e5c65b2df87aea1b656e2486721ac`.
+Its package lifecycle (install, 1.9-to-2.0 upgrade, removal and data preservation)
+already passed in [run 47850559993](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47850559993).
+The package build above does not upload to Chocolatey and needs no publisher secret.
+Artifact retention is 30 days; rerun the workflow to rebuild the upload package.
+
+Policies: [Pacstall](https://github.com/pacstall/pacstall-programs/blob/master/CONTRIBUTING.md),
+[AM](https://github.com/ivan-hc/AM/blob/main/CONTRIBUTING.md),
+[Nixpkgs](https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy),
+[Flathub](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy).
