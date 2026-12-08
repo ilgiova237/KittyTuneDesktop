@@ -25,7 +25,7 @@ matching existing recipes and an existing WinGet PR; eight guard checks pass.
 Use a new checkout so your existing local project is untouched:
 
 ```bash
-git clone --branch packaging/submission-guide https://github.com/ilgiova237/KittyTuneDesktop.git kittytune-submissions
+git clone --branch packaging/submission-guide https://github.com/ilgiova237/KittyTuneDesktop237.git kittytune-submissions
 cd kittytune-submissions
 python3 packaging/submissions/open_prs.py
 ```
@@ -55,18 +55,18 @@ are not claimed submitted to Alan by this external publication work.
 
 | Check | Evidence / remaining work |
 | --- | --- |
-| Scoop | Real 1.9-to-2.0 installation, upgrade, launch, removal and data preservation passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783266118) |
-| Chocolatey | Real install/upgrade/uninstall, exact MSI registration and data preservation passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47850559993) |
-| Pacstall | Actual native installation and removal passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783894017) |
-| Nixpkgs | Full native x86_64-linux and aarch64-linux derivation builds passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47780216145) |
-| AM / AppMan | Both managers' install/update/removal, path handling and data preservation passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783850107) |
-| Snap | Native builds and strict local installation/removal passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47784013077). Desktop launch, audio and confinement behavior still require a target-desktop check before stable publication. |
-| Homebrew | Style, online audit, livecheck, installation and removal passed on [Intel](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48038399337/job/147381002868) and [native Apple Silicon](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). The Apple Silicon run also passed the official DMG install/upgrade/launch/removal and data-preservation lifecycle. Normal workflows now use the verified `xcode-27` arm64 runner and preserve normal tap trust, quarantine and Gatekeeper behavior. |
-| Direct Windows MSI lifecycle | Passed on native `windows-2022`: verified downloads, both MSI identities, 1.9-to-2.0 installation/upgrade, both GUI launch probes, removal and user-data preservation: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383476550). Native PowerShell phases and isolated MSI output replaced the stalled monolithic Bash invocation. |
-| Debian transition / macOS lifecycle | Rebuilt Linux transition candidate passed: [Linux job](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383477082). Native Apple Silicon DMG lifecycle passed: [Mac run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). Published 2.0 Debian bytes remain unchanged. |
-| Managed updates | Sources compiled and seven ownership-policy tests passed on Windows, Ubuntu and macOS: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47694614798). A future app release must include the behavior. |
-| Package maintenance program | Ordinary Python + GitHub Actions, with no GPT runtime. 16 tests and the real eight-asset/eight-format integration passed, including an idempotent second run: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48053338617). It can create update PRs after Alan merges it and enables Actions PR creation; external catalog publishing remains separate. |
-| WinGet | Native client checks passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261). [Catalog PR #500128](https://github.com/microsoft/winget-pkgs/pull/500128) is open; The CLA and all Microsoft validations passed; moderator approval, merge and publication remain. |
+| Scoop | Real 1.9-to-2.0 installation, upgrade, launch, removal and data preservation passed: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47783266118) |
+| Chocolatey | Real install/upgrade/uninstall, exact MSI registration and data preservation passed: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47850559993) |
+| Pacstall | Actual native installation and removal passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47783894017) |
+| Nixpkgs | Full native x86_64-linux and aarch64-linux derivation builds passed: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47780216145) |
+| AM / AppMan | Both managers' install/update/removal, path handling and data preservation passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47783850107) |
+| Snap | Native builds and strict local installation/removal passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47784013077). Desktop launch, audio and confinement behavior still require a target-desktop check before stable publication. |
+| Homebrew | Style, online audit, livecheck, installation and removal passed on [Intel](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48038399337/job/147381002868) and [native Apple Silicon](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48043201909). The Apple Silicon run also passed the official DMG install/upgrade/launch/removal and data-preservation lifecycle. Normal workflows now use the verified `xcode-27` arm64 runner and preserve normal tap trust, quarantine and Gatekeeper behavior. |
+| Direct Windows MSI lifecycle | Passed on native `windows-2022`: verified downloads, both MSI identities, 1.9-to-2.0 installation/upgrade, both GUI launch probes, removal and user-data preservation: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48039122802/job/147383476550). Native PowerShell phases and isolated MSI output replaced the stalled monolithic Bash invocation. |
+| Debian transition / macOS lifecycle | Rebuilt Linux transition candidate passed: [Linux job](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48039122802/job/147383477082). Native Apple Silicon DMG lifecycle passed: [Mac run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48043201909). Published 2.0 Debian bytes remain unchanged. |
+| Managed updates | Sources compiled and seven ownership-policy tests passed on Windows, Ubuntu and macOS: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47694614798). A future app release must include the behavior. |
+| Package maintenance program | Ordinary Python + GitHub Actions, with no GPT runtime. 16 tests and the real eight-asset/eight-format integration passed, including an idempotent second run: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48053338617). It can create update PRs after Alan merges it and enables Actions PR creation; external catalog publishing remains separate. |
+| WinGet | Native client checks passed: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48065143261). [Catalog PR #500128](https://github.com/microsoft/winget-pkgs/pull/500128) is open; The CLA and all Microsoft validations passed; moderator approval, merge and publication remain. |
 | AppImageHub | Already live at https://appimage.github.io/KittyTuneDesktop/, with Alan as the upstream/download source. |
 | AppStream | Metadata validated; this is integration metadata, not an independent store listing. |
 
@@ -98,10 +98,10 @@ appears after this snapshot instead of copying stale hashes.
 
 The release-tools PR now includes the real Python program, with no GPT runtime:
 
-- [Updater source](https://github.com/ilgiova237/KittyTuneDesktop/blob/packaging/release-tools/packaging/release-tools/auto_update.py)
-- [Git/PR writer](https://github.com/ilgiova237/KittyTuneDesktop/blob/packaging/release-tools/packaging/release-tools/publish_update.py)
-- [Scheduled workflow](https://github.com/ilgiova237/KittyTuneDesktop/blob/packaging/release-tools/.github/workflows/prepare-package-update.yml)
-- [Setup and test documentation](https://github.com/ilgiova237/KittyTuneDesktop/blob/packaging/release-tools/packaging/release-tools/README.md)
+- [Updater source](https://github.com/ilgiova237/KittyTuneDesktop237/blob/packaging/release-tools/packaging/release-tools/auto_update.py)
+- [Git/PR writer](https://github.com/ilgiova237/KittyTuneDesktop237/blob/packaging/release-tools/packaging/release-tools/publish_update.py)
+- [Scheduled workflow](https://github.com/ilgiova237/KittyTuneDesktop237/blob/packaging/release-tools/.github/workflows/prepare-package-update.yml)
+- [Setup and test documentation](https://github.com/ilgiova237/KittyTuneDesktop237/blob/packaging/release-tools/packaging/release-tools/README.md)
 
 Once Alan merges the desired package definitions and the release-tools PR into
 the default branch, a repository administrator enables **Settings > Actions >
@@ -122,7 +122,7 @@ point to Alan, and program publication is restricted to the original repository.
 | --- | --- | --- |
 | WinGet | `packaging/winget/manifests/` on `packaging/winget` | Already submitted as [catalog PR #500128](https://github.com/microsoft/winget-pkgs/pull/500128). The CLA and all Microsoft validations passed. Moderator approval, merge and publication remain; do not duplicate it. |
 | Scoop | `packaging/scoop/bucket/kittytune.json` on `packaging/scoop` | Published in [ilgiova237/scoop-kittytune](https://github.com/ilgiova237/scoop-kittytune), with the correct root-level bucket directory and active Python maintenance. Public-bucket install/launch/removal passed. |
-| Chocolatey | `packaging/chocolatey/` on `packaging/chocolatey` | An uploadable 2.0.0 recipe-only nupkg was built with Chocolatey on Windows: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48103819511). Publisher sign-in and Community Repository upload/moderation remain; it is not published. |
+| Chocolatey | `packaging/chocolatey/` on `packaging/chocolatey` | An uploadable 2.0.0 recipe-only nupkg was built with Chocolatey on Windows: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48103819511). Publisher sign-in is complete and the package was submitted successfully in [run 48170959420](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48170959420). Community Repository moderation/public availability remains unconfirmed. |
 | Homebrew | `packaging/homebrew/Casks/kittytune.rb` on `packaging/homebrew` | Published in [ilgiova237/homebrew-kittytune](https://github.com/ilgiova237/homebrew-kittytune), with root-level Casks and active Python maintenance. Fresh public-tap style/audit/livecheck/install/removal passed on both native Intel and Apple Silicon runners; see the linked live status. |
 | Pacstall | `packaging/pacstall/kittytune-deb.pacscript` on `packaging/pacstall` | Submitted as [catalog PR #9727](https://github.com/pacstall/pacstall-programs/pull/9727), with the pacscript, generated .SRCINFO, packagelist and srclist. Local Git/pre-commit checks passed and both official deb hashes were checked again. Catalog checks/review/merge remain. |
 | AppImageHub | Existing `data/KittyTuneDesktop` in the external catalog | Already live at https://appimage.github.io/KittyTuneDesktop/, pointing to Alan. PR #11241 was merged on 7 November 2026. Do not submit a duplicate named KittyTune. |

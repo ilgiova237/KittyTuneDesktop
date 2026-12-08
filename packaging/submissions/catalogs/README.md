@@ -63,7 +63,7 @@ The contributor personally posted [CLA acceptance](https://github.com/microsoft/
 
 Native WinGet validation, local-manifest installation, exact MSI identity and
 version, per-user scope (Windows Installer context 2), and WinGet uninstall
-passed before submission: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261).
+passed before submission: [run](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48065143261).
 The standard MSI fields use documented schema 1.10 for client compatibility.
 The manifest explicitly sets ALLUSERS=2 MSIINSTALLPERUSER=1.
 
@@ -82,7 +82,7 @@ PRs to Alan; this external work does not claim those app PRs were submitted.
 | Platform | Actual result | Remaining work |
 | --- | --- | --- |
 | Pacstall | [PR #9727](https://github.com/pacstall/pacstall-programs/pull/9727), one commit / four files, with exact upstream 2.0.0 amd64 and arm64 assets. Local Git/pre-commit checks passed, including generated indexes. Native installation/removal previously passed on both architectures. | Catalog CI/review/merge. Do not duplicate the PR or call it live. |
-| Chocolatey | [Windows package build](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48103819511) passed and produced artifact `kittytune-chocolatey-2.0.0`. It contains `kittytune.2.0.0.nupkg`, `SHA256SUMS` and `BUILD.txt`. The nupkg holds recipes only; its MSI URL is Alan's original release. | Publisher account registration/sign-in completed. Website nupkg uploads are no longer supported. The CLI publication workflow passed its checksum verification; a Chocolatey API key must be saved as an environment secret before actual submission and moderation. No public package is claimed. |
+| Chocolatey | [Windows package build](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48103819511) passed and produced artifact `kittytune-chocolatey-2.0.0`. It contains `kittytune.2.0.0.nupkg`, `SHA256SUMS` and `BUILD.txt`. The nupkg holds recipes only; its MSI URL is Alan's original release. | Publisher account and environment secret are configured. [Publication run 48170959420](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48170959420) passed both verify and publish jobs, submitting the package to Chocolatey moderation. Approval/public availability has not been confirmed. |
 | Snap | Native builds and strict local installation/removal passed on both architectures. | Publisher access/name registration and target-desktop functionality tests. Keep `grade: devel`; do not publish to stable before verification. |
 | AM / AppMan | Both managers' native lifecycle tests passed on both architectures. | AM requires a human to review the code line by line, author their own commit/PR description and respond to review. The agent has not claimed that human review or submitted for the user. |
 | Nixpkgs | Native x86_64-linux and aarch64-linux derivation builds passed. | A responsible human must review/understand the contribution, provide required assistance attribution, write the external prose and handle review under Nixpkgs' policy. |
@@ -93,7 +93,7 @@ PRs to Alan; this external work does not claim those app PRs were submitted.
 The Chocolatey nupkg SHA-256 is
 `eba542c0917153f57a82fec6a75a8532588e5c65b2df87aea1b656e2486721ac`.
 Its package lifecycle (install, 1.9-to-2.0 upgrade, removal and data preservation)
-already passed in [run 47850559993](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47850559993).
+already passed in [run 47850559993](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47850559993).
 The package build above does not upload to Chocolatey and needs no publisher secret.
 Artifact retention is 30 days; rerun the workflow to rebuild the upload package.
 
@@ -102,4 +102,6 @@ Policies: [Pacstall](https://github.com/pacstall/pacstall-programs/blob/master/C
 [Nixpkgs](https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy),
 [Flathub](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy).
 
-Chocolatey now has a [tested explicit publication workflow](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48110233980) on this fork's default branch. The verification job passed and publication intentionally skipped. Its `chocolatey-publish` environment allows only the `master` branch. See [the one-time secure setup](chocolatey/README.md). No API key has been read or stored in source files.
+Chocolatey now has a [tested explicit publication workflow](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48110233980) on this fork's default branch. The verification job passed and publication intentionally skipped. Its `chocolatey-publish` environment allows only the `master` branch. See [the one-time secure setup](chocolatey/README.md). No API key has been read or stored in source files.
+
+The development fork was renamed to `ilgiova237/KittyTuneDesktop237`; its repository ID remains `1448325061`. Publisher checks use that ID and resolve downloads from the current `GITHUB_REPOSITORY`. Verification passed after the rename in [run 48175130514](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48175130514), with publication intentionally skipped. Alan's original repository and application download URLs are unchanged.

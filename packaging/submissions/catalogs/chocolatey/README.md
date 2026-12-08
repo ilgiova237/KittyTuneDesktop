@@ -4,10 +4,14 @@ The Chocolatey publisher account is registered and signed in. Chocolatey's
 website no longer accepts nupkg uploads, so the tested uploader uses
 `choco push` with an environment-scoped credential.
 
+## Current status
+
+The account and environment secret are configured. [Publication run 48170959420](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48170959420) completed successfully, including the push step. Do not submit the same version again. Moderation/public availability remains unconfirmed. The instructions below are retained for future credential setup.
+
 ## One-time secure setup
 
 1. In the signed-in Chocolatey browser tab, open **account** and copy your API key.
-2. In [the prepared GitHub environment](https://github.com/ilgiova237/KittyTuneDesktop/settings/environments/30021406611/edit),
+2. In [the prepared GitHub environment](https://github.com/ilgiova237/KittyTuneDesktop237/settings/environments/30021406611/edit),
    add the environment secret named `CHOCOLATEY_API_KEY` and paste the key
    directly into GitHub's secret-value field. Do not paste it in chat or source.
 3. This authorizes jobs using that environment on `master` to publish under
@@ -28,7 +32,7 @@ The GitHub token has only actions/content read permissions, and the Chocolatey
 key is available only in the push step. The workflow never writes it to source
 or uploads a log containing the credential.
 
-[Verification run 48110233980](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48110233980)
+[Verification run 48110233980](https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48110233980)
 passed; its publish job was intentionally skipped. No package has been
 submitted by that verification run. Do not report the package live until
 Chocolatey accepts and publishes it.

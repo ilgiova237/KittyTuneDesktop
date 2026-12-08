@@ -19,9 +19,9 @@ https://github.com/alan7383/KittyTuneDesktop/releases/tag/v2.0.0.
 These manifests use the documented 1.10 schema for wider client compatibility.
 Native WinGet validation, local-manifest installation, MSI identity/version,
 per-user context and uninstall/removal passed on Windows Server 2025:
-https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261.
+https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48065143261.
 The official MSI's direct lifecycle also passed install/upgrade/launch/removal:
-https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383476550.
+https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48039122802/job/147383476550.
 
 Download URLs, MSI product/upgrade codes and the published SHA-256 were checked.
 The contributor must personally review any Microsoft CLA request.

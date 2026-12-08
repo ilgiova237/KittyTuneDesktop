@@ -10,7 +10,7 @@
       "package_version": "2.0.0",
       "maintainer_can_modify": false,
       "cla_comment": "https://github.com/microsoft/winget-pkgs/pull/500128#issuecomment-7519688597",
-      "native_validation_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261",
+      "native_validation_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48065143261",
       "cla_status": "success",
       "microsoft_validation_labels": [
         "Azure-Pipeline-Passed",
@@ -56,47 +56,48 @@
         "amd64",
         "arm64"
       ],
-      "native_test_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783894017",
+      "native_test_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47783894017",
       "maintainer_can_modify": false
     },
     "chocolatey": {
-      "status": "publisher-signed-in-awaiting-environment-api-key-and-submission",
-      "build_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48103819511",
+      "status": "submitted-to-chocolatey-moderation",
+      "build_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48103819511",
       "artifact_id": 16187197172,
       "artifact_name": "kittytune-chocolatey-2.0.0",
       "package_name": "kittytune.2.0.0.nupkg",
       "sha256": "eba542c0917153f57a82fec6a75a8532588e5c65b2df87aea1b656e2486721ac",
       "contains_application_binaries": false,
-      "native_lifecycle_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47850559993",
+      "native_lifecycle_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47850559993",
       "community_published": false,
       "website_upload_supported": false,
-      "publisher_workflow": "https://github.com/ilgiova237/KittyTuneDesktop/blob/master/.github/workflows/publish-tested-chocolatey.yml",
-      "publisher_workflow_commit": "1c783fe4001ae3f523849869fcf71fa14c538095",
-      "publisher_verification_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48110233980",
-      "publisher_verification": "success; publish job intentionally skipped",
+      "publisher_workflow": "https://github.com/ilgiova237/KittyTuneDesktop237/blob/master/.github/workflows/publish-tested-chocolatey.yml",
+      "publisher_workflow_commit": "b4e4f5a6b36969751997c440c3bc863787782c4e",
+      "publisher_verification_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48175130514",
+      "publisher_verification": "success after repository rename; publish step intentionally skipped",
       "publisher_environment": "chocolatey-publish",
       "publisher_environment_id": 30021406611,
       "publisher_environment_branch": "master",
       "publisher_secret_name": "CHOCOLATEY_API_KEY",
-      "publisher_secret_configured": false
+      "publisher_secret_configured": true,
+      "publication_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48170959420"
     },
     "snap": {
       "status": "native-builds-and-local-install-passed-awaiting-desktop-tests-and-publisher-access",
       "grade": "devel",
       "stable_ready": false,
-      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47784013077",
+      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47784013077",
       "source_branch": "packaging/snap"
     },
     "am_appman": {
       "status": "tested-candidate-awaiting-required-human-line-review-and-human-authored-submission",
       "source_branch": "packaging/am",
-      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783850107",
+      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47783850107",
       "policy": "https://github.com/ivan-hc/AM/blob/main/CONTRIBUTING.md"
     },
     "nixpkgs": {
       "status": "native-builds-passed-awaiting-responsible-human-review-and-human-authored-submission",
       "source_branch": "packaging/nixpkgs",
-      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47780216145",
+      "test_run": "https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/47780216145",
       "policy": "https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy"
     },
     "alternativeto": {
@@ -123,5 +124,7 @@
     "Scoop/Homebrew public-install and real-update-fixture checks passed. WinGet CLA and all Microsoft validations passed; moderator review/merge/publication remain.",
     "No application-repository PRs to Alan were submitted by this external publication work.",
     "Pacstall was prepared and committed with local Git and all repository pre-commit hooks; four API-published Git blobs were checked against that exact local commit. The connector cannot create upstream PRs, so the authenticated GitHub web form submitted PR #9727."
-  ]
+  ],
+  "development_repository": "ilgiova237/KittyTuneDesktop237",
+  "development_repository_id": 1448325061
 }
