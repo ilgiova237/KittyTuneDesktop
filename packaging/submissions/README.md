@@ -72,7 +72,9 @@ submission. No PR needs to be cancelled or duplicated to use this handoff.
 | Debian transition / macOS lifecycle | Rebuilt Linux transition candidate passed: [Linux job](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383477082). Native Apple Silicon DMG lifecycle passed: [Mac run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). Published 2.0 Debian bytes remain unchanged. |
 | Managed updates | Sources compiled and seven ownership-policy tests passed on Windows, Ubuntu and macOS: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47694614798). A future app release must include the behavior. |
 | Package maintenance program | Ordinary Python + GitHub Actions, with no GPT runtime. 16 tests and the real eight-asset/eight-format integration passed, including an idempotent second run: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48053338617). It can create update PRs after Alan merges it and enables Actions PR creation; external catalog publishing remains separate. |
-| WinGet / AppImageHub / AppStream | Definitions or metadata validated; external acceptance and every runtime feature are not established by static checks. |
+| WinGet | Native CLI validation, installation, exact MSI identity/version, per-user MSI scope and removal passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261). The community-catalog PR still requires authenticated submission and review. |
+| AppImageHub | Already live at https://appimage.github.io/KittyTuneDesktop/, with Alan as the upstream/download source. |
+| AppStream | Metadata validated; this is integration metadata, not an independent store listing. |
 
 A successful package build or ten-second launch probe does not establish audio,
 SoundCloud/OAuth login, protected playback, MPRIS, notifications, microphone or

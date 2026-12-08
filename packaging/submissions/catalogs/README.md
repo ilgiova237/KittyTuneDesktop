@@ -7,7 +7,7 @@ https://github.com/alan7383/KittyTuneDesktop.
 | Platform | Verified status | Publication route |
 | --- | --- | --- |
 | AppImageHub | Already live, pointing to Alan | https://appimage.github.io/KittyTuneDesktop/. Existing catalog PR https://github.com/AppImage/appimage.github.io/pull/11241 was merged on 7 November. Do not submit a duplicate named KittyTune. |
-| WinGet | Three manifests prepared; direct MSI lifecycle passed. Additional native WinGet client test is being checked. | One draft PR in microsoft/winget-pkgs containing only the 2.0.0 directory. The contributor personally handles any Microsoft CLA request; the program does not sign it. |
+| WinGet | Native WinGet validate/install/per-user scope/uninstall passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48065143261). Direct MSI upgrade/launch/data-preservation testing also passed. | One draft PR in microsoft/winget-pkgs containing only the 2.0.0 directory. The contributor personally handles any Microsoft CLA request; the program does not sign it. |
 | Scoop | Real installation/upgrade/launch/removal passed | Publish a dedicated ilgiova237/scoop-kittytune bucket, with bucket/kittytune.json at its root. Scoop Extras' package-request criteria require greater popularity than the current 33 stars/7 forks. Do not falsely tick that requirement. |
 | Homebrew | Intel and native Apple Silicon checks passed | Publish a dedicated ilgiova237/homebrew-kittytune tap, with Casks/kittytune.rb at its root. Homebrew Cask's main catalog currently rejects GitHub projects below its notability threshold. |
 
@@ -84,3 +84,10 @@ created through this session. This is not a review queue or a timed wait.
 - https://github.com/ScoopInstaller/Extras/blob/master/.github/ISSUE_TEMPLATE/package-request.yml
 - https://github.com/Homebrew/homebrew-cask/blob/main/AGENTS.md
 - https://github.com/AppImage/appimage.github.io/blob/master/README.md
+
+The native WinGet test uses the documented 1.10 schema for its standard MSI
+fields. It verifies MSI context 2 through the Windows Installer API and the
+manifest explicitly passes ALLUSERS=2 MSIINSTALLPERUSER=1. The publication
+helper passed seven guard tests and was checked against live upstream release
+metadata and all four relevant asset digests. Actual external writes remain
+blocked by authentication and have not been claimed tested or published.
