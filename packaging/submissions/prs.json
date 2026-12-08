@@ -46,8 +46,8 @@
     {
       "id": "appimagehub",
       "branch": "packaging/appimagehub",
-      "title": "Prepare KittyTune Desktop AppImageHub entry",
-      "readiness": "validated",
+      "title": "Document the existing KittyTune AppImageHub listing",
+      "readiness": "live listing; optional documentation",
       "body_file": "pr-descriptions/appimagehub.md",
       "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/appimagehub?expand=1"
     },

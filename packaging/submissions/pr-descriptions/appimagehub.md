@@ -1,3 +1,3 @@
-Add an AppImageHub catalog-entry candidate pointing to the original alan7383/KittyTuneDesktop repository. Keep the candidate and submission instructions under packaging/appimagehub.
+Document KittyTune's existing AppImageHub listing and its original alan7383/KittyTuneDesktop download source under packaging/appimagehub.
 
-Validation and publication scope: The catalog file points to the upstream repository. It still needs external catalog submission and review; no AppImageHub listing is claimed.
+Publication checked 8 December 2026: https://appimage.github.io/KittyTuneDesktop/ is already live and the external catalog's data/KittyTuneDesktop points to Alan. Catalog PR https://github.com/AppImage/appimage.github.io/pull/11241 was merged on 7 November. No new external catalog PR is needed. This application-repository PR is optional documentation only.

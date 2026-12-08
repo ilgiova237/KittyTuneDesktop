@@ -4,12 +4,28 @@ Preparation snapshot: 8 December 2026, for upstream release **v2.0.0**.
 The original application is **https://github.com/alan7383/KittyTuneDesktop**.
 The `ilgiova237` fork holds development branches and disposable test runs.
 Package downloads, update metadata and project links use Alan's upstream
-repository or official website. No package feed or store publication is claimed.
+repository or official website. AppImageHub's existing upstream listing is live;
+the other package feeds and store submissions are not claimed published.
 
 This directory contains 15 application-repository PR descriptions, branch links,
 a machine-readable index and an optional GitHub CLI submission helper. They are
 for PRs **to Alan's application repository**, not automated external catalog PRs.
 External platforms have separate review, account and contribution requirements.
+
+For the newly requested WinGet, Scoop, Homebrew and AppImageHub work, see
+[the external catalog bundle](catalogs/README.md). It includes a real Python
+publication helper, `publish_catalogs.py`, separate from `open_prs.py`:
+
+```powershell
+py -3 packaging/submissions/publish_catalogs.py
+py -3 packaging/submissions/publish_catalogs.py --submit
+```
+
+The first command previews. Publication requires an authorized GitHub CLI
+session as ilgiova237. It creates a draft WinGet catalog PR and dedicated public
+Scoop/Homebrew catalogs using Alan's release assets; it never duplicates the
+existing AppImageHub listing. Current catalog popularity rules exclude
+KittyTune from Scoop Extras and Homebrew Cask, so these two use custom catalogs.
 
 ## When back at your PC
 
@@ -111,9 +127,9 @@ point to Alan, and program publication is restricted to the original repository.
 | WinGet | `packaging/winget/manifests/` on `packaging/winget` | Copy the versioned manifest directory to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), validate with current WinGet tools and submit a catalog PR. |
 | Scoop | `packaging/scoop/bucket/kittytune.json` on `packaging/scoop` | Submit to an appropriate maintained bucket such as [ScoopInstaller/Extras](https://github.com/ScoopInstaller/Extras) if eligible, or an agreed Alan-owned bucket. A bucket needs its expected root layout; adding the application repo with a nested packaging directory does not publish a working bucket. |
 | Chocolatey | `packaging/chocolatey/` on `packaging/chocolatey` | Use an agreed publisher account to pack and publish to [Chocolatey Community](https://community.chocolatey.org/). Review feed rules, MSI scope and moderation; test success alone does not grant catalog acceptance. |
-| Homebrew | `packaging/homebrew/Casks/kittytune.rb` on `packaging/homebrew` | Finish the Mac checks, then submit under the current [homebrew-cask](https://github.com/Homebrew/homebrew-cask) layout if eligible, or an agreed Alan-owned tap. Do not remove quarantine to hide signing issues. |
+| Homebrew | `packaging/homebrew/Casks/kittytune.rb` on `packaging/homebrew` | Mac checks passed. Publish the dedicated custom tap using `publish_catalogs.py`; current main-catalog notability criteria are not met. Do not remove quarantine to hide signing issues. |
 | Pacstall | `packaging/pacstall/kittytune-deb.pacscript` on `packaging/pacstall` | Agree a maintainer, then copy to `packages/kittytune-deb/kittytune-deb.pacscript` in [pacstall-programs](https://github.com/pacstall/pacstall-programs), run current checks and submit. |
-| AppImageHub | `packaging/appimagehub/data/KittyTune` on `packaging/appimagehub` | Submit the entry in the current [AppImage/appimage.github.io](https://github.com/AppImage/appimage.github.io) contribution flow. |
+| AppImageHub | Existing `data/KittyTuneDesktop` in the external catalog | Already live at https://appimage.github.io/KittyTuneDesktop/, pointing to Alan. PR #11241 was merged on 7 November 2026. Do not submit a duplicate named KittyTune. |
 | AM / AppMan | `packaging/am/programs/{x86_64,aarch64}/kittytune` on `packaging/am` | A human reviews the generated scripts and copies them into the matching [ivan-hc/AM](https://github.com/ivan-hc/AM) catalog paths and architecture app lists. AppMan uses that same catalog. Follow AM's human authorship and review rules for the external contribution. |
 | Nixpkgs | `packaging/nixpkgs/pkgs/by-name/ki/kittytune-bin/package.nix` on `packaging/nixpkgs` | A responsible human reviews the derivation, adds agreed maintainer metadata, runs current [NixOS/nixpkgs](https://github.com/NixOS/nixpkgs) checks and submits with the required assistance attribution. Write external review communication according to its current policy. |
 | Snap | `packaging/snap/` on `packaging/snap` | Alan or an agreed publisher registers/uses the Snap name and account, checks the desktop behavior and store metadata, then uploads an appropriately reviewed build. Current `grade: devel` permits development testing; stable/candidate publishing requires `grade: stable` after readiness review. Never grant classic confinement just to hide a strict-confinement failure. |
