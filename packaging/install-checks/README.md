@@ -1,81 +1,76 @@
 # Installation lifecycle smoke checks
 
-The `Package install, upgrade and removal smoke` workflow runs on clean
-GitHub-hosted Windows, Ubuntu and macOS runners. It downloads two explicitly
-selected stable releases, verifies the exact asset URLs, upload state, size and
-SHA-256, installs/upgrades them, opens the GUI for ten seconds, removes the app,
-and checks that settings/cache/download sentinels remain untouched.
+The dedicated workflow tests the official 1.9.0-to-2.0.0 transition on disposable
+GitHub-hosted Windows, Ubuntu and native Apple Silicon runners. It verifies
+release asset origin, upload state, size and SHA-256; installs and upgrades;
+opens each application version for ten seconds; removes the app; and checks
+that settings, cache and music sentinels are preserved.
 
-It can be started manually, and changes to this dedicated `packaging/install-checks`
-branch also run the matrix for the 1.9→2.0 transition. Pushes to other branches do
-not trigger it. This is intentionally restricted because it runs real installers. The script refuses ordinary
-machines and runners with pre-existing KittyTune user data. It does not sign in
-to accounts, play protected content or modify a user's actual collection. Child
-processes started by the launch probe are terminated, and installer logs are
-uploaded on success or failure. Do not run these checks on self-hosted runners.
+The script refuses ordinary machines, self-hosted runners and profiles with
+pre-existing KittyTune data. It does not sign in to a service or use an actual
+user collection. GUI child processes are terminated after the launch probes.
+These checks do not establish audio playback, SoundCloud/OAuth login, protected
+content, notifications, microphone access or signing/Gatekeeper acceptance.
 
-MSI uses an isolated install path and reads each ProductCode from the actual MSI
-through the native Windows Installer API in read-only mode. Every database, view
-and record handle is closed before invoking installation. macOS tests DMG mount/copy/upgrade/removal in a
-temporary directory rather than replacing an existing /Applications bundle.
-Linux uses apt on the disposable runner so dependency resolution and package
-renames are visible. A clean process launch is not proof of audio playback,
-OAuth callbacks, notifications, media controls, signing or Gatekeeper acceptance.
+## Windows
 
-## Known migration issue to check
+Native PowerShell on `windows-2022` runs separately bounded download, MSI
+identity and lifecycle phases. Each phase revalidates cached bytes against the
+upstream release metadata. The native Windows Installer API reads ProductCode
+and ProductVersion in read-only mode and closes all database/view/record
+handles before installation. Both versions use an isolated installation path.
 
-The published 1.9 deb is named `kitty-tune`, while the 2.0 deb is named
-`kittytune` and uses a different `/opt` path. The smoke check intentionally fails
-if installing 2.0 leaves 1.9 registered alongside it. Do not mask that result by
-removing the old package before testing. The package maintainer must review the
-upgrade relationship and resolve it in the actual installers if the test fails.
+MSI worker processes do not inherit the runner's output pipe. Full `/L*v`
+installer logs remain enabled, and diagnostic artifacts are uploaded between
+phases so completed phases remain inspectable if a later phase fails. Installer
+and cleanup operations are bounded; unexpected exits still fail the test.
 
-The local environment validated Python syntax and the downloaded release
-metadata/layouts. It did not execute the hosted installation matrix. The workflow
-has not been dispatched here; its logs and final status are still pending.
-After merging, run it manually with the intended pair of tags and review each
-platform's logs before publishing package-manager updates.
+The complete Windows lifecycle passed, including both GUI launch probes and
+user-data preservation:
+https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383476550
 
-The first hosted Linux attempt stopped while configuring the 1.9 package because
-the minimal runner lacked a writable desktop-menu directory. The Linux setup
-now installs desktop-file-utils and gnome-menus, providing the desktop-menu
-scaffolding expected by the real installer scripts. No installer hook is skipped
-or forced to succeed. The upgrade/package-name checks still run unchanged.
+## macOS
 
-A later Linux attempt was stopped before installation by GitHub's anonymous API
-rate limit. Metadata requests now use the runner's read-only GITHUB_TOKEN, which
-is never attached to release-asset downloads or their redirects. Windows MSI
-operations are bounded to three minutes, with one-minute cleanup limits, to
-produce useful failure logs instead of consuming the whole job timeout.
+The workflow uses the native Apple Silicon `xcode-27` runner after unassigned
+jobs on other Mac labels were cancelled. Each official DMG is mounted read-only,
+its application copied into a temporary directory, launched, replaced during
+upgrade and removed. An existing `/Applications` bundle is not replaced.
+
+Native Apple Silicon DMG installation, upgrade, launch, removal and user-data
+preservation passed alongside the Homebrew cask checks:
+https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909
 
 ## Debian transition correction
 
-The hosted test confirmed that the unmodified published 2.0 deb leaves 1.9
-installed alongside it. `debian_transition.py` adds Provides, Conflicts and
-Replaces for the legacy `kitty-tune` name to a new `kittytune` package before
+The published 1.9 Debian package is named `kitty-tune`, while the published 2.0
+package is named `kittytune` and uses a different `/opt` path. Testing confirmed
+that a plain upgrade leaves both packages installed. `debian_transition.py`
+adds Provides, Conflicts and Replaces for the legacy name before future release
 publication. Other control fields, maintainer scripts and payload files are
 preserved. Packages already named `kitty-tune` are copied without self-conflicts.
 The original input is never overwritten.
 
-The release workflow applies this correction before copying the final deb into
-its distribution directory, before publishing checksums. The smoke matrix tests
-a locally rebuilt candidate for Linux; its log and artifact explicitly identify
-that candidate. Windows and macOS continue to test the published installers.
-The published 2.0 deb is not changed by this branch. A maintainer release is
-required to deliver the fix to users and refresh catalog checksums afterwards.
+The release workflow applies this correction before copying the final Debian
+artifact into its distribution directory, before publishing checksums. Linux
+smoke checks test that rebuilt transition candidate with real apt dependency
+resolution, a GUI launch, removal and preserved data. The original published
+2.0 bytes are unchanged. A maintainer release is needed to deliver the fix;
+catalog manifests and hashes must then be refreshed against the new bytes.
+
+The candidate lifecycle passed:
+https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383477082
+
+## Running and reviewing
+
+Changes to the dedicated `packaging/install-checks` branch trigger the workflow.
+It can also be started manually with explicit stable from/to tags. It downloads
+from Alan's original repository; the runner's read-only GITHUB_TOKEN is used
+for api.github.com metadata only, never for release-download redirects.
+
+Five focused unit tests cover the Debian control/payload transition, metadata
+credential boundary, invalid tags and verification of cached installer bytes.
+All installer logs and diagnostics are uploaded for review. Review the intended
+release pair, runtime requirements and current platform logs before submitting
+package updates.
 
 Reference: https://www.debian.org/doc/debian-policy/ch-relationships.html#replacing-whole-packages-forcing-their-removal
-
-The Windows identity reader now uses msi.dll directly instead of starting a
-PowerShell COM process. The workflow retains a progress log and bounds the
-Windows process-termination probe. These changes provide diagnostics for the
-previous cancelled runs; they do not establish that the cancellation cause was
-COM, and a passing Windows run is still required.
-
-Windows runs use native PowerShell on `windows-2022`, with separate bounded
-download, MSI-identity and lifecycle steps. Diagnostic artifacts are uploaded
-between phases so an installer or launch failure cannot hide earlier output.
-Each phase revalidates cached installer bytes against authenticated upstream
-metadata. MSI worker processes do not inherit the runner's output pipe; full
-MSI logging remains enabled. All install/upgrade/launch/removal assertions are
-retained. macOS now uses the alternate Apple Silicon `macos-26` runner.

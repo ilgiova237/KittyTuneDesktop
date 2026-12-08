@@ -29,7 +29,7 @@ jobs:
             kind: msi
           - os: ubuntu-24.04
             kind: deb
-          - os: macos-26
+          - os: xcode-27
             kind: dmg
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
