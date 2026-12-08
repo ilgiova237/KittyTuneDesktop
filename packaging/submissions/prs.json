@@ -111,7 +111,7 @@
       "id": "install-checks",
       "branch": "packaging/install-checks",
       "title": "Fix the Debian package transition and add installer lifecycle checks",
-      "readiness": "pending",
+      "readiness": "tested",
       "body_file": "pr-descriptions/install-checks.md",
       "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/install-checks?expand=1"
     },
