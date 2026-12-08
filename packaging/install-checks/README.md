@@ -71,3 +71,11 @@ PowerShell COM process. The workflow retains a progress log and bounds the
 Windows process-termination probe. These changes provide diagnostics for the
 previous cancelled runs; they do not establish that the cancellation cause was
 COM, and a passing Windows run is still required.
+
+Windows runs use native PowerShell on `windows-2022`, with separate bounded
+download, MSI-identity and lifecycle steps. Diagnostic artifacts are uploaded
+between phases so an installer or launch failure cannot hide earlier output.
+Each phase revalidates cached installer bytes against authenticated upstream
+metadata. MSI worker processes do not inherit the runner's output pipe; full
+MSI logging remains enabled. All install/upgrade/launch/removal assertions are
+retained. macOS now uses the alternate Apple Silicon `macos-26` runner.

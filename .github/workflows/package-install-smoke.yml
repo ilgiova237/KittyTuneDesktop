@@ -25,14 +25,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          - os: windows-2022
             kind: msi
           - os: ubuntu-24.04
             kind: deb
-          - os: macos-latest
+          - os: macos-26
             kind: dmg
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 35
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUNNER_KIND: ${{ runner.environment }}
+      FROM_TAG: ${{ inputs.from_tag || 'v1.9.0' }}
+      TO_TAG: ${{ inputs.to_tag || 'v2.0.0' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
@@ -41,7 +46,39 @@ jobs:
       - name: Install Linux GUI test tools
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth dbus-x11 desktop-file-utils gnome-menus
+      - name: Verify Windows installer downloads
+        if: runner.os == 'Windows'
+        timeout-minutes: 12
+        shell: pwsh
+        run: ./packaging/install-checks/ci/windows-stage.ps1 -Stage prepare
+      - uses: actions/upload-artifact@v7
+        if: always() && runner.os == 'Windows'
+        with:
+          name: windows-download-diagnostics
+          path: |
+            ${{ runner.temp }}/kittytune-install-smoke/prepare.log
+            ${{ runner.temp }}/kittytune-install-smoke/downloaded-installers.json
+          if-no-files-found: ignore
+      - name: Read Windows MSI identities
+        if: runner.os == 'Windows'
+        timeout-minutes: 2
+        shell: pwsh
+        run: ./packaging/install-checks/ci/windows-stage.ps1 -Stage inspect
+      - uses: actions/upload-artifact@v7
+        if: always() && runner.os == 'Windows'
+        with:
+          name: windows-identity-diagnostics
+          path: |
+            ${{ runner.temp }}/kittytune-install-smoke/inspect.log
+            ${{ runner.temp }}/kittytune-install-smoke/msi-identities.json
+          if-no-files-found: ignore
+      - name: Install, upgrade, launch and remove on Windows
+        if: runner.os == 'Windows'
+        timeout-minutes: 12
+        shell: pwsh
+        run: ./packaging/install-checks/ci/windows-stage.ps1 -Stage exercise
       - name: Install, upgrade, launch and remove
+        if: runner.os != 'Windows'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUNNER_KIND: ${{ runner.environment }}
@@ -61,5 +98,6 @@ jobs:
           name: package-smoke-${{ matrix.kind }}
           path: |
             ${{ runner.temp }}/kittytune-install-smoke/*.log
+            ${{ runner.temp }}/kittytune-install-smoke/*.json
             ${{ runner.temp }}/kittytune-install-smoke/candidate/*.deb
           if-no-files-found: ignore

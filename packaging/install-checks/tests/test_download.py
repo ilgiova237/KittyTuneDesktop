@@ -14,6 +14,21 @@ spec.loader.exec_module(smoke)
 
 
 class DownloadTest(unittest.TestCase):
+    def test_cached_installers_are_verified_without_repeating_asset_download(self):
+        tag='v2.0.0';name='kitty-tune_2.0.0_amd64.deb';payload=b'verified fixture'
+        asset=dict(name=name,state='uploaded',size=len(payload),
+                   browser_download_url=f'{smoke.BASE}/releases/download/{tag}/{name}',
+                   digest='sha256:'+hashlib.sha256(payload).hexdigest())
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);cached=root/name
+            for content in (payload,b'corrupt cache'):
+                cached.write_bytes(content)
+                with patch.object(smoke.urllib.request,'urlopen',return_value=io.BytesIO(json.dumps({'assets':[asset]}).encode())) as request:
+                    if content==payload:self.assertEqual(cached,smoke.download(tag,'deb',root))
+                    else:
+                        with self.assertRaisesRegex(ValueError,'Corrupt cached installer'):smoke.download(tag,'deb',root)
+                    self.assertEqual(1,request.call_count)
+
     def test_api_credential_is_not_forwarded_to_asset_download(self):
         tag = 'v2.0.0'
         name = 'kitty-tune_2.0.0_amd64.deb'

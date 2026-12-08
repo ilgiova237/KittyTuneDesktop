@@ -38,6 +38,14 @@ def download(tag,kind,root):
     a=matches[0];url=f'{BASE}/releases/download/{tag}/{a["name"]}'
     if a.get('browser_download_url')!=url or a.get('state')!='uploaded' or not re.fullmatch('sha256:[0-9a-fA-F]{64}',a.get('digest','')):raise ValueError('Invalid asset metadata')
     dest=root/a['name'];h=hashlib.sha256();size=0
+    if dest.is_file():
+        # Each phase revalidates cached bytes against authenticated release metadata.
+        with dest.open('rb') as cached:
+            while data:=cached.read(1024*1024):h.update(data);size+=len(data)
+        if h.hexdigest()!=a['digest'][7:].lower() or size!=a['size']:
+            raise ValueError('Corrupt cached installer')
+        print('Verified cached installer:',dest.name,flush=True)
+        return dest
     print('Downloading:',a['name'],flush=True)
     started=time.monotonic()
     with urllib.request.urlopen(url,timeout=120) as response,dest.open('wb') as output:
@@ -117,7 +125,9 @@ def msi_info(file):
 
 def msi(args,log):
     print('Running Windows Installer:',*map(str,args),'; log:',log.name,flush=True)
-    result=subprocess.run(['msiexec.exe',*map(str,args),'/qn','/norestart','/L*v',str(log)],timeout=180)
+    # MSI service/worker processes must not inherit the runner's output pipe.
+    # Full installer diagnostics are written by /L*v, including on failure.
+    result=subprocess.run(['msiexec.exe',*map(str,args),'/qn','/norestart','/L*v',str(log)],timeout=180,stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
     if result.returncode not in (0,1641,3010):raise RuntimeError(f'MSI failed ({result.returncode}); see {log}')
 
 def smoke(kind,old,new,root,candidate_deb=False):
@@ -149,7 +159,7 @@ def smoke(kind,old,new,root,candidate_deb=False):
             for index,code in enumerate(reversed(codes)):
                 # 1605/1614 are normal for a product removed by a major upgrade.
                 try:
-                    result=subprocess.run(['msiexec.exe','/x',code,'/qn','/norestart','/L*v',str(root/f'cleanup-{index}.log')],timeout=60)
+                    result=subprocess.run(['msiexec.exe','/x',code,'/qn','/norestart','/L*v',str(root/f'cleanup-{index}.log')],timeout=60,stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
                     if result.returncode not in (0,1605,1614,1641,3010):print('Cleanup MSI exit:',result.returncode)
                 except subprocess.TimeoutExpired:
                     print('MSI cleanup timed out; discard this disposable runner',flush=True)
@@ -187,13 +197,25 @@ def smoke(kind,old,new,root,candidate_deb=False):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--kind',choices=['msi','deb','dmg']);p.add_argument('--from-tag');p.add_argument('--to-tag');p.add_argument('--launch-only',type=Path);p.add_argument('--logs',type=Path);p.add_argument('--candidate-deb',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--kind',choices=['msi','deb','dmg']);p.add_argument('--from-tag');p.add_argument('--to-tag');p.add_argument('--launch-only',type=Path);p.add_argument('--logs',type=Path);p.add_argument('--candidate-deb',action='store_true');stages=p.add_mutually_exclusive_group();stages.add_argument('--prepare-only',action='store_true');stages.add_argument('--inspect-only',action='store_true');a=p.parse_args()
     if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('RUNNER_KIND')!='github-hosted' or not os.environ.get('RUNNER_TEMP'):
         p.error('Only run on a disposable GitHub-hosted runner; this script installs system packages')
     if a.launch_only:
         launch(a.launch_only,a.logs);return
     if not all([a.kind,a.from_tag,a.to_tag]):p.error('--kind, --from-tag and --to-tag are required')
     root=Path(os.environ['RUNNER_TEMP'])/'kittytune-install-smoke';root.mkdir(exist_ok=True)
+    if a.prepare_only or a.inspect_only:
+        if a.inspect_only and a.kind!='msi':p.error('--inspect-only requires --kind msi')
+        results=[]
+        for tag in (a.from_tag,a.to_tag):
+            file=download(tag,a.kind,root)
+            result={'tag':tag,'file':file.name}
+            if a.inspect_only:result.update(msi_info(file))
+            results.append(result)
+        name='msi-identities.json' if a.inspect_only else 'downloaded-installers.json'
+        (root/name).write_text(json.dumps(results,indent=2)+'\n')
+        print('PASS: '+('MSI identity inspection' if a.inspect_only else 'verified installer downloads'),flush=True)
+        return
     home=Path.home()
     data=Path(os.environ['APPDATA'])/'KittyTune' if os.name=='nt' else home/'.config/KittyTune'
     cache=Path(os.environ['LOCALAPPDATA'])/'KittyTuneCache' if os.name=='nt' else home/'.cache/KittyTuneCache'
