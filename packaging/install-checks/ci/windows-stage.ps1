@@ -1,5 +1,6 @@
 param([Parameter(Mandatory=$true)][ValidateSet('prepare','inspect','exercise')][string]$Stage)
 $ErrorActionPreference = 'Stop'
+$env:RUNNER_KIND = $env:RUNNER_ENVIRONMENT
 $root = Join-Path $env:RUNNER_TEMP 'kittytune-install-smoke'
 New-Item -ItemType Directory -Force $root | Out-Null
 Start-Transcript -Path (Join-Path $root "$Stage.log") -Force
