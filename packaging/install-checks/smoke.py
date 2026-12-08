@@ -56,7 +56,7 @@ def launch(executable,root):
             if process.poll() is not None:raise RuntimeError('Application exited during the 10-second launch check')
         finally:
             if os.name=='nt':
-                if process.poll() is None:subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],check=False,stdout=log,stderr=log)
+                if process.poll() is None:subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],check=False,stdout=log,stderr=log,timeout=20)
             else:
                 try:os.killpg(process.pid,signal.SIGTERM)
                 except ProcessLookupError:pass
@@ -69,26 +69,54 @@ def launch(executable,root):
                 process.wait(timeout=10)
 
 def msi_info(file):
+    """Read the MSI database directly, closing every handle before installation."""
+    import ctypes
     print('Reading MSI identity:',file.name,flush=True)
-    script='''param($Path)
-$installer=New-Object -ComObject WindowsInstaller.Installer
-$db=$installer.OpenDatabase($Path,0)
-$properties=@{}
-foreach($key in @('ProductCode','ProductVersion')) {
- $query="SELECT ``Value`` FROM ``Property`` WHERE ``Property``='$key'"
- $view=$db.OpenView($query);$view.Execute();$record=$view.Fetch()
- $properties[$key]=$record.StringData(1);$view.Close()
-}
-$properties|ConvertTo-Json -Compress
-'''
-    with tempfile.NamedTemporaryFile(mode='w',suffix='.ps1',delete=False) as handle:
-        handle.write(script);path=Path(handle.name)
+    api=ctypes.WinDLL('msi.dll')
+    handle=ctypes.c_uint32
+    pointer=ctypes.POINTER(handle)
+    signatures={
+        'MsiOpenDatabaseW':[ctypes.c_wchar_p,ctypes.c_wchar_p,pointer],
+        'MsiDatabaseOpenViewW':[handle,ctypes.c_wchar_p,pointer],
+        'MsiViewExecute':[handle,handle],
+        'MsiViewFetch':[handle,pointer],
+        'MsiRecordGetStringW':[handle,handle,ctypes.c_wchar_p,pointer],
+        'MsiViewClose':[handle],
+        'MsiCloseHandle':[handle],
+    }
+    for name,args in signatures.items():
+        function=getattr(api,name);function.argtypes=args;function.restype=handle
+    def check(code,operation):
+        if code:raise OSError(code,'Windows Installer: '+operation)
+    database=handle()
+    # MSIDBOPEN_READONLY is zero; no database changes or commit are made.
+    check(api.MsiOpenDatabaseW(str(file.resolve()),None,ctypes.byref(database)),'open database')
+    properties={}
     try:
-        return json.loads(subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(path),str(file)],text=True,timeout=60))
-    finally:path.unlink(missing_ok=True)
+        for key in ('ProductCode','ProductVersion'):
+            view=handle();record=handle()
+            try:
+                query="SELECT `Value` FROM `Property` WHERE `Property`='"+key+"'"
+                check(api.MsiDatabaseOpenViewW(database,query,ctypes.byref(view)),'open '+key+' query')
+                check(api.MsiViewExecute(view,0),'execute '+key+' query')
+                check(api.MsiViewFetch(view,ctypes.byref(record)),'fetch '+key)
+                length=handle(0);buffer=ctypes.create_unicode_buffer(1)
+                result=api.MsiRecordGetStringW(record,1,buffer,ctypes.byref(length))
+                if result==234:  # ERROR_MORE_DATA; length excludes the null terminator.
+                    length.value+=1;buffer=ctypes.create_unicode_buffer(length.value)
+                    result=api.MsiRecordGetStringW(record,1,buffer,ctypes.byref(length))
+                check(result,'read '+key)
+                properties[key]=buffer.value
+            finally:
+                if record.value:api.MsiCloseHandle(record)
+                if view.value:
+                    api.MsiViewClose(view);api.MsiCloseHandle(view)
+    finally:api.MsiCloseHandle(database)
+    print('MSI identity:',properties,flush=True)
+    return properties
 
 def msi(args,log):
-    print('Running Windows Installer; log:',log.name,flush=True)
+    print('Running Windows Installer:',*map(str,args),'; log:',log.name,flush=True)
     result=subprocess.run(['msiexec.exe',*map(str,args),'/qn','/norestart','/L*v',str(log)],timeout=180)
     if result.returncode not in (0,1641,3010):raise RuntimeError(f'MSI failed ({result.returncode}); see {log}')
 

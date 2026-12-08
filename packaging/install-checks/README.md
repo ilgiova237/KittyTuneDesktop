@@ -15,7 +15,8 @@ processes started by the launch probe are terminated, and installer logs are
 uploaded on success or failure. Do not run these checks on self-hosted runners.
 
 MSI uses an isolated install path and reads each ProductCode from the actual MSI
-through Windows Installer COM. macOS tests DMG mount/copy/upgrade/removal in a
+through the native Windows Installer API in read-only mode. Every database, view
+and record handle is closed before invoking installation. macOS tests DMG mount/copy/upgrade/removal in a
 temporary directory rather than replacing an existing /Applications bundle.
 Linux uses apt on the disposable runner so dependency resolution and package
 renames are visible. A clean process launch is not proof of audio playback,
@@ -64,3 +65,9 @@ The published 2.0 deb is not changed by this branch. A maintainer release is
 required to deliver the fix to users and refresh catalog checksums afterwards.
 
 Reference: https://www.debian.org/doc/debian-policy/ch-relationships.html#replacing-whole-packages-forcing-their-removal
+
+The Windows identity reader now uses msi.dll directly instead of starting a
+PowerShell COM process. The workflow retains a progress log and bounds the
+Windows process-termination probe. These changes provide diagnostics for the
+previous cancelled runs; they do not establish that the cancellation cause was
+COM, and a passing Windows run is still required.

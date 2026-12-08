@@ -52,8 +52,9 @@ jobs:
         run: |
           args=()
           if [ "$PACKAGE_KIND" = deb ]; then args+=(--candidate-deb); fi
+          mkdir -p "$RUNNER_TEMP/kittytune-install-smoke"
           python -m unittest discover -s packaging/install-checks/tests -v
-          python -u packaging/install-checks/smoke.py --kind "$PACKAGE_KIND" --from-tag "$FROM_TAG" --to-tag "$TO_TAG" "${args[@]}"
+          python -u packaging/install-checks/smoke.py --kind "$PACKAGE_KIND" --from-tag "$FROM_TAG" --to-tag "$TO_TAG" "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/kittytune-install-smoke/progress.log"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
