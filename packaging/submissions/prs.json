@@ -31,7 +31,7 @@
       "id": "homebrew",
       "branch": "packaging/homebrew",
       "title": "Add Homebrew Cask packaging for KittyTune Desktop",
-      "readiness": "pending",
+      "readiness": "tested",
       "body_file": "pr-descriptions/homebrew.md",
       "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/homebrew?expand=1"
     },

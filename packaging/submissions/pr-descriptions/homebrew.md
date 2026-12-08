@@ -1,7 +1,5 @@
 Add an architecture-aware Homebrew cask using the official Intel and Apple Silicon DMGs and stable release discovery. Preserve normal quarantine and Gatekeeper behavior.
 
-Validation and publication scope: Both DMG checksums and bundle metadata were inspected. The new Homebrew matrix uses explicit macos-26 and macos-15-intel runners; Intel style, audit, livecheck and installation passed; the Apple Silicon job must also pass before this is described as fully tested: https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909 .
+Validation: verified both architecture hashes and bundle metadata. Homebrew style, online audit, livecheck, installation and removal passed on Intel (https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48038399337/job/147381002868) and native Apple Silicon (https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). The Apple Silicon run also passed official DMG installation/upgrade, both GUI launch probes, removal and user-data preservation.
 
-The Apple Silicon fixture now explicitly trusts only the local test cask before audit/livecheck, supporting Homebrew 6 without disabling tap trust or quarantine.
-
-The alternate macos-26 jobs were cancelled before receiving a runner. A combined native xcode-27 fallback now runs both the cask and pinned installer-branch DMG lifecycle; its result remains pending. The fork checkout is test scaffolding only; application downloads and homepage remain Alan's original repository.
+The fixture explicitly trusts only the local test cask for Homebrew 6, without disabling tap trust or quarantine. Normal Mac workflows use the verified native xcode-27 runner; Intel uses macos-15-intel. Fork checkouts are test scaffolding only; application downloads and homepage point to Alan's original repository. External tap/catalog publication and its review remain separate.

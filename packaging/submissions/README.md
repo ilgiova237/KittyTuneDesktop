@@ -41,7 +41,7 @@ The connected integration could save the fork branches but returned HTTP 403
 when attempting an upstream PR. This is an access limitation, not a pending
 submission. No PR needs to be cancelled or duplicated to use this handoff.
 
-## Remaining technical checks
+## Verified automated checks and release follow-up
 
 | Check | Evidence / remaining work |
 | --- | --- |
@@ -51,9 +51,9 @@ submission. No PR needs to be cancelled or duplicated to use this handoff.
 | Nixpkgs | Full native x86_64-linux and aarch64-linux derivation builds passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47780216145) |
 | AM / AppMan | Both managers' install/update/removal, path handling and data preservation passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783850107) |
 | Snap | Native builds and strict local installation/removal passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47784013077). Desktop launch, audio and confinement behavior still require a target-desktop check before stable publication. |
-| Homebrew | Intel cask lifecycle passed. The first Apple Silicon execution exposed Homebrew 6's missing explicit local-cask trust, which is corrected. Later macos-26 jobs were cancelled with no runner assigned. The combined fallback uses GitHub's documented native `xcode-27` runner and tests the cask plus official DMG lifecycle: [fallback run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). Apple Silicon is still pending. Normal tap trust, quarantine and Gatekeeper are retained. |
-| Direct Windows MSI lifecycle | Passed on native `windows-2022`: verified downloads, both MSI identities, 1.9-to-2.0 installation/upgrade, both GUI launch probes, removal and user-data preservation: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802). Native PowerShell phases and isolated MSI output replaced the stalled monolithic Bash invocation. |
-| Debian transition / macOS lifecycle | Rebuilt Linux transition candidate and macOS lifecycle passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47780139205). Published 2.0 Debian bytes remain unchanged. |
+| Homebrew | Style, online audit, livecheck, installation and removal passed on [Intel](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48038399337/job/147381002868) and [native Apple Silicon](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). The Apple Silicon run also passed the official DMG install/upgrade/launch/removal and data-preservation lifecycle. Normal workflows now use the verified `xcode-27` arm64 runner and preserve normal tap trust, quarantine and Gatekeeper behavior. |
+| Direct Windows MSI lifecycle | Passed on native `windows-2022`: verified downloads, both MSI identities, 1.9-to-2.0 installation/upgrade, both GUI launch probes, removal and user-data preservation: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383476550). Native PowerShell phases and isolated MSI output replaced the stalled monolithic Bash invocation. |
+| Debian transition / macOS lifecycle | Rebuilt Linux transition candidate passed: [Linux job](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48039122802/job/147383477082). Native Apple Silicon DMG lifecycle passed: [Mac run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48043201909). Published 2.0 Debian bytes remain unchanged. |
 | Managed updates | Sources compiled and seven ownership-policy tests passed on Windows, Ubuntu and macOS: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47694614798). A future app release must include the behavior. |
 | Release refresh | Five local tests pass, including the duplicate-MSI-switch regression fix. The tool prepares metadata changes for review and does not publish them. |
 | WinGet / AppImageHub / AppStream | Definitions or metadata validated; external acceptance and every runtime feature are not established by static checks. |
