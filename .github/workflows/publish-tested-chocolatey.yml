@@ -1,0 +1,67 @@
+name: Publish tested Chocolatey package
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/publish-tested-chocolatey.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Submit the verified KittyTune 2.0.0 package to Chocolatey moderation
+        type: boolean
+        default: false
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: chocolatey-publish-kittytune-2.0.0
+  cancel-in-progress: false
+env:
+  PACKAGE_SHA256: eba542c0917153f57a82fec6a75a8532588e5c65b2df87aea1b656e2486721ac
+jobs:
+  verify:
+    if: github.repository == 'ilgiova237/KittyTuneDesktop'
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify the previously built package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh run download 48103819511 --repo ilgiova237/KittyTuneDesktop --name kittytune-chocolatey-2.0.0 --dir submission
+          if ($LASTEXITCODE) { throw 'Cannot download the verified build artifact' }
+          $package = Get-Item submission/kittytune.2.0.0.nupkg
+          $actual = (Get-FileHash $package.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:PACKAGE_SHA256) { throw 'Package checksum mismatch' }
+          "Verified KittyTune 2.0.0 package: $actual" | Add-Content $env:GITHUB_STEP_SUMMARY
+          "No publisher secret is used by this verification job." | Add-Content $env:GITHUB_STEP_SUMMARY
+  publish:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/master'
+    environment: chocolatey-publish
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify exact submission bytes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh run download 48103819511 --repo ilgiova237/KittyTuneDesktop --name kittytune-chocolatey-2.0.0 --dir submission
+          if ($LASTEXITCODE) { throw 'Cannot download the verified build artifact' }
+          $actual = (Get-FileHash submission/kittytune.2.0.0.nupkg -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:PACKAGE_SHA256) { throw 'Package checksum mismatch' }
+      - name: Submit to Chocolatey Community moderation
+        shell: pwsh
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:CHOCOLATEY_API_KEY)) {
+            throw 'Add CHOCOLATEY_API_KEY to the chocolatey-publish environment before submitting.'
+          }
+          choco push submission/kittytune.2.0.0.nupkg --source=https://push.chocolatey.org/ --api-key=$env:CHOCOLATEY_API_KEY --limit-output
+          if ($LASTEXITCODE) { throw "Chocolatey push failed with exit code $LASTEXITCODE" }
+          "Submitted KittyTune 2.0.0 to Chocolatey Community moderation. Submission does not mean approval or public availability." | Add-Content $env:GITHUB_STEP_SUMMARY
