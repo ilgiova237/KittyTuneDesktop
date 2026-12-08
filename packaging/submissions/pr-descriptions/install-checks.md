@@ -1,0 +1,3 @@
+Prevent the 1.9 kitty-tune package remaining alongside the renamed 2.0 kittytune package by adding the legacy package relationships before future Debian release publication. Add disposable-runner install, upgrade, launch, removal and user-data checks.
+
+Validation and publication scope: The rebuilt Debian transition candidate and macOS lifecycle passed. The published 2.0 Debian artifact is unchanged. The new Windows diagnostic run must still pass: https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48034702022 . Ship the Debian fix through a maintainer release, then regenerate catalog hashes.

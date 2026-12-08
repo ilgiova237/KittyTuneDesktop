@@ -1,0 +1,115 @@
+# KittyTune Desktop submission handoff
+
+Preparation snapshot: 8 December 2026, for upstream release **v2.0.0**.
+The original application is **https://github.com/alan7383/KittyTuneDesktop**.
+The `ilgiova237` fork holds development branches and disposable test runs.
+Package downloads, update metadata and project links use Alan's upstream
+repository or official website. No package feed or store publication is claimed.
+
+This directory contains 15 application-repository PR descriptions, branch links,
+a machine-readable index and an optional GitHub CLI submission helper. They are
+for PRs **to Alan's application repository**, not automated external catalog PRs.
+External platforms have separate review, account and contribution requirements.
+
+## When back at your PC
+
+Use a new checkout so your existing local project is untouched:
+
+```bash
+git clone --branch packaging/submission-guide https://github.com/ilgiova237/KittyTuneDesktop.git kittytune-submissions
+cd kittytune-submissions
+python3 packaging/submissions/open_prs.py
+```
+
+The default is a preview and creates nothing. Review the files in
+`pr-descriptions/`, then use your authorized GitHub CLI session:
+
+```bash
+gh auth status
+python3 packaging/submissions/open_prs.py --submit --only scoop chocolatey pacstall
+```
+
+Omit `--only` to open all 15 application PRs as drafts. The helper requires the
+`ilgiova237` account, skips any branch that already has an open or closed PR,
+and reads exact multiline descriptions from files. It does not merge PRs, push
+commits, create external catalog PRs or publish packages. Pending/research items
+are explicitly described as such; opening a draft does not mark checks passed.
+You can also use the comparison links in `prs.json` and paste the corresponding
+PR description manually in GitHub's UI.
+
+The connected integration could save the fork branches but returned HTTP 403
+when attempting an upstream PR. This is an access limitation, not a pending
+submission. No PR needs to be cancelled or duplicated to use this handoff.
+
+## Remaining technical checks
+
+| Check | Evidence / remaining work |
+| --- | --- |
+| Scoop | Real 1.9-to-2.0 installation, upgrade, launch, removal and data preservation passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783266118) |
+| Chocolatey | Real install/upgrade/uninstall, exact MSI registration and data preservation passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47850559993) |
+| Pacstall | Actual native installation and removal passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783894017) |
+| Nixpkgs | Full native x86_64-linux and aarch64-linux derivation builds passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47780216145) |
+| AM / AppMan | Both managers' install/update/removal, path handling and data preservation passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47783850107) |
+| Snap | Native builds and strict local installation/removal passed on both architectures: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47784013077). Desktop launch, audio and confinement behavior still require a target-desktop check before stable publication. |
+| Homebrew | Previous attempts were cancelled, with the latest job executing no test steps. The new Intel cask lifecycle passed; the explicit Apple Silicon job is still pending: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48034736658). Normal quarantine/Gatekeeper behavior is retained. |
+| Direct Windows MSI lifecycle | Previous attempts were cancelled without usable logs. The new native metadata reader and progress diagnostics must pass: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/48034702022). Chocolatey's successful MSI lifecycle does not establish this separate GUI launch check. |
+| Debian transition / macOS lifecycle | Rebuilt Linux transition candidate and macOS lifecycle passed: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47780139205). Published 2.0 Debian bytes remain unchanged. |
+| Managed updates | Sources compiled and seven ownership-policy tests passed on Windows, Ubuntu and macOS: [run](https://github.com/ilgiova237/KittyTuneDesktop/actions/runs/47694614798). A future app release must include the behavior. |
+| Release refresh | Five local tests pass, including the duplicate-MSI-switch regression fix. The tool prepares metadata changes for review and does not publish them. |
+| WinGet / AppImageHub / AppStream | Definitions or metadata validated; external acceptance and every runtime feature are not established by static checks. |
+
+A successful package build or ten-second launch probe does not establish audio,
+SoundCloud/OAuth login, protected playback, MPRIS, notifications, microphone or
+removable-media access. Check those on target desktops where applicable.
+Do not label a platform fully done until the real catalog/store entry is live.
+
+## Order of work after review
+
+1. Review and open the application-repository PRs, resolving any conflicts with
+   upstream's current code. Each branch remains separate for focused review.
+2. Have the maintainer merge the application changes needed for release,
+   including managed update ownership and the Debian package transition.
+3. Ship a new maintainer release for installer fixes. Do not silently overwrite
+   existing 2.0 assets. Refresh manifests against the actual new bytes and
+   regenerate every affected architecture checksum with the release tool.
+4. Complete pending platform/runtime checks, agree who maintains each external
+   package, then submit to each platform using its current contribution process.
+5. Record the external PR/package URL and review outcome. Only mark publication
+   complete after users can actually install from that catalog or store.
+
+All packaging sources and hashes currently target 2.0.0. The `/latest` GitHub
+endpoint still points to the 1.9 bridge release; use the highest stable semantic
+version from the release list when refreshing. Review any newer release that
+appears after this snapshot instead of copying stale hashes.
+
+## External destinations and human steps
+
+| Platform | Prepared files | Destination / remaining action |
+| --- | --- | --- |
+| WinGet | `packaging/winget/manifests/` on `packaging/winget` | Copy the versioned manifest directory to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), validate with current WinGet tools and submit a catalog PR. |
+| Scoop | `packaging/scoop/bucket/kittytune.json` on `packaging/scoop` | Submit to an appropriate maintained bucket such as [ScoopInstaller/Extras](https://github.com/ScoopInstaller/Extras) if eligible, or an agreed Alan-owned bucket. A bucket needs its expected root layout; adding the application repo with a nested packaging directory does not publish a working bucket. |
+| Chocolatey | `packaging/chocolatey/` on `packaging/chocolatey` | Use an agreed publisher account to pack and publish to [Chocolatey Community](https://community.chocolatey.org/). Review feed rules, MSI scope and moderation; test success alone does not grant catalog acceptance. |
+| Homebrew | `packaging/homebrew/Casks/kittytune.rb` on `packaging/homebrew` | Finish the Mac checks, then submit under the current [homebrew-cask](https://github.com/Homebrew/homebrew-cask) layout if eligible, or an agreed Alan-owned tap. Do not remove quarantine to hide signing issues. |
+| Pacstall | `packaging/pacstall/kittytune-deb.pacscript` on `packaging/pacstall` | Agree a maintainer, then copy to `packages/kittytune-deb/kittytune-deb.pacscript` in [pacstall-programs](https://github.com/pacstall/pacstall-programs), run current checks and submit. |
+| AppImageHub | `packaging/appimagehub/data/KittyTune` on `packaging/appimagehub` | Submit the entry in the current [AppImage/appimage.github.io](https://github.com/AppImage/appimage.github.io) contribution flow. |
+| AM / AppMan | `packaging/am/programs/{x86_64,aarch64}/kittytune` on `packaging/am` | A human reviews the generated scripts and copies them into the matching [ivan-hc/AM](https://github.com/ivan-hc/AM) catalog paths and architecture app lists. AppMan uses that same catalog. Follow AM's human authorship and review rules for the external contribution. |
+| Nixpkgs | `packaging/nixpkgs/pkgs/by-name/ki/kittytune-bin/package.nix` on `packaging/nixpkgs` | A responsible human reviews the derivation, adds agreed maintainer metadata, runs current [NixOS/nixpkgs](https://github.com/NixOS/nixpkgs) checks and submits with the required assistance attribution. Write external review communication according to its current policy. |
+| Snap | `packaging/snap/` on `packaging/snap` | Alan or an agreed publisher registers/uses the Snap name and account, checks the desktop behavior and store metadata, then uploads an appropriately reviewed build. Current `grade: devel` permits development testing; stable/candidate publishing requires `grade: stable` after readiness review. Never grant classic confinement just to hide a strict-confinement failure. |
+| AlternativeTo | `packaging/alternativeto/README.md` on `packaging/alternativeto` | Check for duplicates and publish the factual draft through an appropriate account. No reviews, ratings or votes are prepared. |
+| Flathub | `packaging/flatpak-readiness/` on `packaging/flatpak-readiness` | Research only. A human must author/review the actual packaging and handle submission in line with [Flathub requirements](https://docs.flathub.org/docs/for-app-authors/requirements). This handoff contains no Flathub manifest, external submission text or automation. |
+| AppStream | `packaging/appstream/` on `packaging/appstream` | Merge and integrate metadata into the application's Linux artifacts. AppStream is metadata, not an independent store account. |
+
+The external catalog descriptions above are routing instructions, not completed
+submissions. Do not name yourself or Alan as an external package maintainer
+without agreement to maintain it. Follow the specific catalog's current human
+review/disclosure requirements; the application PR descriptions in this folder
+are not replacements for external contribution text where human authorship is
+required.
+
+Useful references:
+
+- [Snap publishing](https://ubuntu.com/docs/snapcraft/latest/how-to/publishing/publish-a-snap/)
+- [Snap project grade](https://ubuntu.com/docs/snapcraft/latest/reference/snapcraft-yaml/)
+- [Nixpkgs contribution policy](https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md)
+- [AM contribution policy](https://github.com/ivan-hc/AM/blob/main/CONTRIBUTING.md)
+- [Flathub requirements](https://docs.flathub.org/docs/for-app-authors/requirements)

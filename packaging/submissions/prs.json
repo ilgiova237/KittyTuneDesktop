@@ -1,0 +1,127 @@
+{
+  "target": "alan7383/KittyTuneDesktop",
+  "base": "master",
+  "head_owner": "ilgiova237",
+  "pull_requests": [
+    {
+      "id": "winget",
+      "branch": "packaging/winget",
+      "title": "Add WinGet manifests for KittyTune Desktop",
+      "readiness": "validated",
+      "body_file": "pr-descriptions/winget.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/winget?expand=1"
+    },
+    {
+      "id": "scoop",
+      "branch": "packaging/scoop",
+      "title": "Add Scoop packaging for KittyTune Desktop",
+      "readiness": "tested",
+      "body_file": "pr-descriptions/scoop.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/scoop?expand=1"
+    },
+    {
+      "id": "chocolatey",
+      "branch": "packaging/chocolatey",
+      "title": "Add Chocolatey packaging for KittyTune Desktop",
+      "readiness": "tested",
+      "body_file": "pr-descriptions/chocolatey.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/chocolatey?expand=1"
+    },
+    {
+      "id": "homebrew",
+      "branch": "packaging/homebrew",
+      "title": "Add Homebrew Cask packaging for KittyTune Desktop",
+      "readiness": "pending",
+      "body_file": "pr-descriptions/homebrew.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/homebrew?expand=1"
+    },
+    {
+      "id": "pacstall",
+      "branch": "packaging/pacstall",
+      "title": "Add Pacstall packaging for KittyTune Desktop",
+      "readiness": "tested",
+      "body_file": "pr-descriptions/pacstall.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/pacstall?expand=1"
+    },
+    {
+      "id": "appimagehub",
+      "branch": "packaging/appimagehub",
+      "title": "Prepare KittyTune Desktop AppImageHub entry",
+      "readiness": "validated",
+      "body_file": "pr-descriptions/appimagehub.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/appimagehub?expand=1"
+    },
+    {
+      "id": "am",
+      "branch": "packaging/am",
+      "title": "Add AM and AppMan packaging candidates for KittyTune Desktop",
+      "readiness": "tested",
+      "body_file": "pr-descriptions/am.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/am?expand=1"
+    },
+    {
+      "id": "nixpkgs",
+      "branch": "packaging/nixpkgs",
+      "title": "Prepare a Nixpkgs binary package for KittyTune Desktop",
+      "readiness": "tested",
+      "body_file": "pr-descriptions/nixpkgs.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/nixpkgs?expand=1"
+    },
+    {
+      "id": "snap",
+      "branch": "packaging/snap",
+      "title": "Add experimental strict Snap packaging for KittyTune Desktop",
+      "readiness": "tested",
+      "body_file": "pr-descriptions/snap.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/snap?expand=1"
+    },
+    {
+      "id": "alternativeto",
+      "branch": "packaging/alternativeto",
+      "title": "Prepare an AlternativeTo listing draft for KittyTune Desktop",
+      "readiness": "draft",
+      "body_file": "pr-descriptions/alternativeto.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/alternativeto?expand=1"
+    },
+    {
+      "id": "flatpak-readiness",
+      "branch": "packaging/flatpak-readiness",
+      "title": "Document KittyTune Desktop Flatpak readiness",
+      "readiness": "research",
+      "body_file": "pr-descriptions/flatpak-readiness.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/flatpak-readiness?expand=1"
+    },
+    {
+      "id": "appstream",
+      "branch": "packaging/appstream",
+      "title": "Add AppStream metadata for KittyTune Desktop",
+      "readiness": "validated",
+      "body_file": "pr-descriptions/appstream.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/appstream?expand=1"
+    },
+    {
+      "id": "release-tools",
+      "branch": "packaging/release-tools",
+      "title": "Add verified package metadata refresh tooling",
+      "readiness": "tested",
+      "body_file": "pr-descriptions/release-tools.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/release-tools?expand=1"
+    },
+    {
+      "id": "install-checks",
+      "branch": "packaging/install-checks",
+      "title": "Fix the Debian package transition and add installer lifecycle checks",
+      "readiness": "pending",
+      "body_file": "pr-descriptions/install-checks.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/install-checks?expand=1"
+    },
+    {
+      "id": "managed-updates",
+      "branch": "packaging/managed-updates",
+      "title": "Respect package-manager ownership when checking for updates",
+      "readiness": "tested",
+      "body_file": "pr-descriptions/managed-updates.md",
+      "compare_url": "https://github.com/alan7383/KittyTuneDesktop/compare/master...ilgiova237:packaging/managed-updates?expand=1"
+    }
+  ]
+}
