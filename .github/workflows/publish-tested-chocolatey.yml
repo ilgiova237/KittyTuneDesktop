@@ -19,7 +19,7 @@ env:
   PACKAGE_SHA256: eba542c0917153f57a82fec6a75a8532588e5c65b2df87aea1b656e2486721ac
 jobs:
   verify:
-    if: github.repository == 'ilgiova237/KittyTuneDesktop'
+    if: github.repository_id == '1448325061'
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
@@ -29,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh run download 48103819511 --repo ilgiova237/KittyTuneDesktop --name kittytune-chocolatey-2.0.0 --dir submission
+          gh run download 48103819511 --repo "$env:GITHUB_REPOSITORY" --name kittytune-chocolatey-2.0.0 --dir submission
           if ($LASTEXITCODE) { throw 'Cannot download the verified build artifact' }
           $package = Get-Item submission/kittytune.2.0.0.nupkg
           $actual = (Get-FileHash $package.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -49,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh run download 48103819511 --repo ilgiova237/KittyTuneDesktop --name kittytune-chocolatey-2.0.0 --dir submission
+          gh run download 48103819511 --repo "$env:GITHUB_REPOSITORY" --name kittytune-chocolatey-2.0.0 --dir submission
           if ($LASTEXITCODE) { throw 'Cannot download the verified build artifact' }
           $actual = (Get-FileHash submission/kittytune.2.0.0.nupkg -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actual -ne $env:PACKAGE_SHA256) { throw 'Package checksum mismatch' }
