@@ -6,4 +6,4 @@ Native WinGet client validation, local-manifest install, exact MSI identity/vers
 Windows Installer per-user context and WinGet uninstall passed on Windows Server
 2025: https://github.com/ilgiova237/KittyTuneDesktop237/actions/runs/48065143261.
 The manifest uses schema 1.10 for these standard MSI fields and explicitly sets
-ALLUSERS=2 MSIINSTALLPERUSER=1. External catalog publication remains separate.
+ALLUSERS=2 MSIINSTALLPERUSER=1. The external catalog submission is already open at https://github.com/microsoft/winget-pkgs/pull/500128. The CLA and all Microsoft validations passed; moderator approval, merge and publication remain pending as of 10 December 2026. This application-repository PR keeps the definitions and checks with the source project.
